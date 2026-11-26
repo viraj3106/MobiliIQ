@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mobiliiq-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mobiliiq}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mobiliiq_secure_pass_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-mobiliiq_traffic}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mobiliiq} -d ${POSTGRES_DB:-mobiliiq_traffic}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

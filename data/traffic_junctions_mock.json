@@ -1,0 +1,1102 @@
+{
+  "city": "Metropolitan City Center",
+  "telemetry_mode": "LIVE_SIMULATED",
+  "data_fidelity_confidence": 98.4,
+  "generated_at": "2026-10-23T10:30:00.000Z",
+  "total_junctions": 18,
+  "total_hotspots": 18,
+  "high_severity_count": 6,
+  "medium_severity_count": 8,
+  "low_severity_count": 4,
+  "peak_traffic_hour": "8:00 \u2013 10:00 AM",
+  "peak_traffic_subtext": "(Weekdays)",
+  "average_congestion_score": 62,
+  "score_trend_vs_last_week": "\u2191 8%",
+  "hotspots_trend_vs_last_week": "\u2193 12%",
+  "high_sev_trend_vs_last_week": "\u2193 25%",
+  "junctions": [
+    {
+      "junction_id": "JNC-001",
+      "name": "MG Road Junction",
+      "corridor": "MG Road Central Arterial",
+      "division": "Central",
+      "precinct": "Central-01",
+      "coordinates": {
+        "lat": 12.9716,
+        "lng": 77.5946
+      },
+      "current_speed_kmh": 11,
+      "free_flow_speed_kmh": 45,
+      "vehicle_count_per_min": 146,
+      "capacity_limit": 150,
+      "congestion_pct": 88,
+      "status": "HIGH",
+      "severity": "High",
+      "score": 88,
+      "priority_intelligence_score": 88,
+      "delay_minutes": 19,
+      "recurrence_rate_pct": 86,
+      "recurring_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "frequency": "6/7 days",
+      "peak_hour": "8:00 \u2013 10:00 AM",
+      "deterioration_pct": 14.5,
+      "trend": "Worsening",
+      "is_recurring": true,
+      "data_confidence_pct": 98.4,
+      "data_sample_count": 3480,
+      "assigned_patrol_officer": "Insp. V. Sharma (Badge: B-102)",
+      "historical_peak_hours": [
+        "08:00-10:00 AM",
+        "17:30-20:00 PM"
+      ],
+      "ml_forecast_30m": 92,
+      "recommended_action": "Deploy field unit to MG Road flyover and extend phase cycle by +30s.",
+      "image_url": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        72,
+        75,
+        80,
+        84,
+        82,
+        86,
+        88
+      ],
+      "bars": [
+        80,
+        85,
+        90,
+        88,
+        92,
+        75,
+        60
+      ]
+    },
+    {
+      "junction_id": "JNC-002",
+      "name": "Central Bus Stand",
+      "corridor": "Suburban Transit Hub",
+      "division": "Central",
+      "precinct": "Central-02",
+      "coordinates": {
+        "lat": 12.978,
+        "lng": 77.572
+      },
+      "current_speed_kmh": 13,
+      "free_flow_speed_kmh": 45,
+      "vehicle_count_per_min": 138,
+      "capacity_limit": 150,
+      "congestion_pct": 82,
+      "status": "HIGH",
+      "severity": "High",
+      "score": 82,
+      "priority_intelligence_score": 82,
+      "delay_minutes": 16,
+      "recurrence_rate_pct": 71,
+      "recurring_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "frequency": "5/7 days",
+      "peak_hour": "7:00 \u2013 9:00 AM",
+      "deterioration_pct": 11.8,
+      "trend": "Worsening",
+      "is_recurring": true,
+      "data_confidence_pct": 97.2,
+      "data_sample_count": 3210,
+      "assigned_patrol_officer": "Insp. R. Patil (Badge: B-105)",
+      "historical_peak_hours": [
+        "07:00-09:00 AM",
+        "18:00-20:30 PM"
+      ],
+      "ml_forecast_30m": 85,
+      "recommended_action": "Segregate bus depot outbound merge lane to prevent gridlock.",
+      "image_url": "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        68,
+        70,
+        75,
+        78,
+        80,
+        80,
+        82
+      ],
+      "bars": [
+        75,
+        78,
+        82,
+        85,
+        84,
+        65,
+        50
+      ]
+    },
+    {
+      "junction_id": "JNC-003",
+      "name": "Railway Station Rd",
+      "corridor": "Intercity Terminal Gateway",
+      "division": "North",
+      "precinct": "North-01",
+      "coordinates": {
+        "lat": 12.9784,
+        "lng": 77.567
+      },
+      "current_speed_kmh": 18,
+      "free_flow_speed_kmh": 50,
+      "vehicle_count_per_min": 112,
+      "capacity_limit": 150,
+      "congestion_pct": 68,
+      "status": "MEDIUM",
+      "severity": "Medium",
+      "score": 68,
+      "priority_intelligence_score": 68,
+      "delay_minutes": 10,
+      "recurrence_rate_pct": 57,
+      "recurring_days": [
+        "Mon",
+        "Tue",
+        "Thu",
+        "Fri"
+      ],
+      "frequency": "4/7 days",
+      "peak_hour": "6:00 \u2013 9:00 AM",
+      "deterioration_pct": 2.1,
+      "trend": "Stable",
+      "is_recurring": true,
+      "data_confidence_pct": 99.1,
+      "data_sample_count": 3540,
+      "assigned_patrol_officer": "Sub-Insp. M. Khan (Badge: B-201)",
+      "historical_peak_hours": [
+        "06:00-09:00 AM",
+        "19:00-21:00 PM"
+      ],
+      "ml_forecast_30m": 70,
+      "recommended_action": "Maintain active patrol near parcel gate taxi drop-offs.",
+      "image_url": "https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        65,
+        66,
+        68,
+        67,
+        69,
+        68,
+        68
+      ],
+      "bars": [
+        65,
+        68,
+        70,
+        68,
+        72,
+        55,
+        45
+      ]
+    },
+    {
+      "junction_id": "JNC-004",
+      "name": "Lake View Road",
+      "corridor": "Scenic Boulevard",
+      "division": "South",
+      "precinct": "South-01",
+      "coordinates": {
+        "lat": 12.9345,
+        "lng": 77.6101
+      },
+      "current_speed_kmh": 22,
+      "free_flow_speed_kmh": 50,
+      "vehicle_count_per_min": 98,
+      "capacity_limit": 150,
+      "congestion_pct": 62,
+      "status": "MEDIUM",
+      "severity": "Medium",
+      "score": 62,
+      "priority_intelligence_score": 62,
+      "delay_minutes": 8,
+      "recurrence_rate_pct": 43,
+      "recurring_days": [
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "frequency": "3/7 days",
+      "peak_hour": "5:00 \u2013 8:00 PM",
+      "deterioration_pct": -6.4,
+      "trend": "Improving",
+      "is_recurring": false,
+      "data_confidence_pct": 96.5,
+      "data_sample_count": 2980,
+      "assigned_patrol_officer": "Sub-Insp. A. Nair (Badge: B-204)",
+      "historical_peak_hours": [
+        "17:00-20:00 PM"
+      ],
+      "ml_forecast_30m": 60,
+      "recommended_action": "Evening recreational traffic diversion through outer ring.",
+      "image_url": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        68,
+        66,
+        65,
+        64,
+        63,
+        62,
+        62
+      ],
+      "bars": [
+        40,
+        45,
+        50,
+        55,
+        65,
+        75,
+        70
+      ]
+    },
+    {
+      "junction_id": "JNC-005",
+      "name": "Airport Road",
+      "corridor": "Expressway Corridor",
+      "division": "North",
+      "precinct": "North-02",
+      "coordinates": {
+        "lat": 13.045,
+        "lng": 77.592
+      },
+      "current_speed_kmh": 36,
+      "free_flow_speed_kmh": 60,
+      "vehicle_count_per_min": 78,
+      "capacity_limit": 150,
+      "congestion_pct": 45,
+      "status": "LOW",
+      "severity": "Low",
+      "score": 45,
+      "priority_intelligence_score": 45,
+      "delay_minutes": 4,
+      "recurrence_rate_pct": 28,
+      "recurring_days": [
+        "Mon",
+        "Fri"
+      ],
+      "frequency": "2/7 days",
+      "peak_hour": "7:00 \u2013 9:00 AM",
+      "deterioration_pct": 0.5,
+      "trend": "Stable",
+      "is_recurring": false,
+      "data_confidence_pct": 99.4,
+      "data_sample_count": 3900,
+      "assigned_patrol_officer": "Officer D. Ghosh (Badge: B-302)",
+      "historical_peak_hours": [
+        "07:00-09:00 AM"
+      ],
+      "ml_forecast_30m": 44,
+      "recommended_action": "Speed camera monitoring and toll plaza flow maintenance.",
+      "image_url": "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        45,
+        45
+      ],
+      "bars": [
+        45,
+        40,
+        42,
+        44,
+        50,
+        48,
+        40
+      ]
+    },
+    {
+      "junction_id": "JNC-006",
+      "name": "Tech Corridor South Gate",
+      "corridor": "Outer Ring Expressway",
+      "division": "South",
+      "precinct": "South-02",
+      "coordinates": {
+        "lat": 12.918,
+        "lng": 77.625
+      },
+      "current_speed_kmh": 12,
+      "free_flow_speed_kmh": 50,
+      "vehicle_count_per_min": 140,
+      "capacity_limit": 150,
+      "congestion_pct": 86,
+      "status": "HIGH",
+      "severity": "High",
+      "score": 86,
+      "priority_intelligence_score": 86,
+      "delay_minutes": 18,
+      "recurrence_rate_pct": 86,
+      "recurring_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "frequency": "6/7 days",
+      "peak_hour": "8:30 \u2013 10:30 AM",
+      "deterioration_pct": 13.2,
+      "trend": "Worsening",
+      "is_recurring": true,
+      "data_confidence_pct": 98.1,
+      "data_sample_count": 3400,
+      "assigned_patrol_officer": "Insp. S. Rao (Badge: B-109)",
+      "historical_peak_hours": [
+        "08:30-10:30 AM",
+        "18:00-20:30 PM"
+      ],
+      "ml_forecast_30m": 90,
+      "recommended_action": "Enable Green Wave synchronization across South IT corridor.",
+      "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        78,
+        80,
+        82,
+        85,
+        84,
+        85,
+        86
+      ],
+      "bars": [
+        82,
+        85,
+        88,
+        87,
+        90,
+        70,
+        55
+      ]
+    },
+    {
+      "junction_id": "JNC-007",
+      "name": "Market Square Cross",
+      "corridor": "Old City Wholesale Sector",
+      "division": "Central",
+      "precinct": "Central-03",
+      "coordinates": {
+        "lat": 12.964,
+        "lng": 77.58
+      },
+      "current_speed_kmh": 10,
+      "free_flow_speed_kmh": 40,
+      "vehicle_count_per_min": 135,
+      "capacity_limit": 145,
+      "congestion_pct": 84,
+      "status": "HIGH",
+      "severity": "High",
+      "score": 84,
+      "priority_intelligence_score": 84,
+      "delay_minutes": 17,
+      "recurrence_rate_pct": 86,
+      "recurring_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "frequency": "6/7 days",
+      "peak_hour": "9:00 \u2013 11:30 AM",
+      "deterioration_pct": 12.0,
+      "trend": "Worsening",
+      "is_recurring": true,
+      "data_confidence_pct": 97.8,
+      "data_sample_count": 3150,
+      "assigned_patrol_officer": "Insp. J. Paul (Badge: B-112)",
+      "historical_peak_hours": [
+        "09:00-11:30 AM",
+        "17:00-19:30 PM"
+      ],
+      "ml_forecast_30m": 87,
+      "recommended_action": "Clear curb loading violations and redirect freight carts.",
+      "image_url": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        76,
+        78,
+        80,
+        82,
+        82,
+        83,
+        84
+      ],
+      "bars": [
+        80,
+        82,
+        85,
+        86,
+        88,
+        72,
+        60
+      ]
+    },
+    {
+      "junction_id": "JNC-008",
+      "name": "Industrial Estate Flyover",
+      "corridor": "West Manufacturing Belt",
+      "division": "West",
+      "precinct": "West-01",
+      "coordinates": {
+        "lat": 12.982,
+        "lng": 77.535
+      },
+      "current_speed_kmh": 14,
+      "free_flow_speed_kmh": 50,
+      "vehicle_count_per_min": 130,
+      "capacity_limit": 150,
+      "congestion_pct": 81,
+      "status": "HIGH",
+      "severity": "High",
+      "score": 81,
+      "priority_intelligence_score": 81,
+      "delay_minutes": 15,
+      "recurrence_rate_pct": 71,
+      "recurring_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "frequency": "5/7 days",
+      "peak_hour": "7:30 \u2013 9:30 AM",
+      "deterioration_pct": 9.5,
+      "trend": "Worsening",
+      "is_recurring": true,
+      "data_confidence_pct": 98.5,
+      "data_sample_count": 3300,
+      "assigned_patrol_officer": "Officer H. Singh (Badge: B-115)",
+      "historical_peak_hours": [
+        "07:30-09:30 AM",
+        "17:30-19:30 PM"
+      ],
+      "ml_forecast_30m": 83,
+      "recommended_action": "Coordinate shift egress with plant managers to stagger release.",
+      "image_url": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        74,
+        76,
+        77,
+        79,
+        80,
+        80,
+        81
+      ],
+      "bars": [
+        76,
+        78,
+        82,
+        83,
+        85,
+        60,
+        48
+      ]
+    },
+    {
+      "junction_id": "JNC-009",
+      "name": "Civic Hospital Circle",
+      "corridor": "Emergency Health Corridor",
+      "division": "Central",
+      "precinct": "Central-04",
+      "coordinates": {
+        "lat": 12.961,
+        "lng": 77.59
+      },
+      "current_speed_kmh": 15,
+      "free_flow_speed_kmh": 45,
+      "vehicle_count_per_min": 122,
+      "capacity_limit": 145,
+      "congestion_pct": 79,
+      "status": "HIGH",
+      "severity": "High",
+      "score": 79,
+      "priority_intelligence_score": 79,
+      "delay_minutes": 14,
+      "recurrence_rate_pct": 71,
+      "recurring_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "frequency": "5/7 days",
+      "peak_hour": "8:00 \u2013 10:30 AM",
+      "deterioration_pct": 8.0,
+      "trend": "Worsening",
+      "is_recurring": true,
+      "data_confidence_pct": 99.2,
+      "data_sample_count": 3600,
+      "assigned_patrol_officer": "Insp. T. Mehra (Badge: B-118)",
+      "historical_peak_hours": [
+        "08:00-10:30 AM",
+        "16:00-18:30 PM"
+      ],
+      "ml_forecast_30m": 81,
+      "recommended_action": "Preserve designated green-wave lane for incoming ambulances.",
+      "image_url": "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        72,
+        74,
+        75,
+        77,
+        78,
+        78,
+        79
+      ],
+      "bars": [
+        75,
+        77,
+        80,
+        81,
+        82,
+        65,
+        52
+      ]
+    },
+    {
+      "junction_id": "JNC-010",
+      "name": "University Gate Junction",
+      "corridor": "Academic & Research Belt",
+      "division": "West",
+      "precinct": "West-02",
+      "coordinates": {
+        "lat": 12.955,
+        "lng": 77.518
+      },
+      "current_speed_kmh": 20,
+      "free_flow_speed_kmh": 45,
+      "vehicle_count_per_min": 105,
+      "capacity_limit": 150,
+      "congestion_pct": 66,
+      "status": "MEDIUM",
+      "severity": "Medium",
+      "score": 66,
+      "priority_intelligence_score": 66,
+      "delay_minutes": 9,
+      "recurrence_rate_pct": 57,
+      "recurring_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu"
+      ],
+      "frequency": "4/7 days",
+      "peak_hour": "8:00 \u2013 9:30 AM",
+      "deterioration_pct": 1.5,
+      "trend": "Stable",
+      "is_recurring": true,
+      "data_confidence_pct": 97.4,
+      "data_sample_count": 3100,
+      "assigned_patrol_officer": "Officer P. Das (Badge: B-206)",
+      "historical_peak_hours": [
+        "08:00-09:30 AM",
+        "16:30-18:00 PM"
+      ],
+      "ml_forecast_30m": 68,
+      "recommended_action": "Pedestrian signal cycle priority during student class changes.",
+      "image_url": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        64,
+        65,
+        66,
+        67,
+        66,
+        65,
+        66
+      ],
+      "bars": [
+        62,
+        65,
+        68,
+        67,
+        70,
+        50,
+        40
+      ]
+    },
+    {
+      "junction_id": "JNC-011",
+      "name": "Financial District Radial",
+      "corridor": "Banking Hub Express",
+      "division": "Central",
+      "precinct": "Central-05",
+      "coordinates": {
+        "lat": 12.975,
+        "lng": 77.605
+      },
+      "current_speed_kmh": 21,
+      "free_flow_speed_kmh": 50,
+      "vehicle_count_per_min": 102,
+      "capacity_limit": 150,
+      "congestion_pct": 65,
+      "status": "MEDIUM",
+      "severity": "Medium",
+      "score": 65,
+      "priority_intelligence_score": 65,
+      "delay_minutes": 9,
+      "recurrence_rate_pct": 57,
+      "recurring_days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu"
+      ],
+      "frequency": "4/7 days",
+      "peak_hour": "9:00 \u2013 10:30 AM",
+      "deterioration_pct": 2.0,
+      "trend": "Stable",
+      "is_recurring": true,
+      "data_confidence_pct": 98.9,
+      "data_sample_count": 3500,
+      "assigned_patrol_officer": "Insp. G. Sen (Badge: B-210)",
+      "historical_peak_hours": [
+        "09:00-10:30 AM",
+        "18:00-19:30 PM"
+      ],
+      "ml_forecast_30m": 66,
+      "recommended_action": "Deploy warden to manage executive garage outbound queues.",
+      "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        62,
+        63,
+        65,
+        66,
+        65,
+        64,
+        65
+      ],
+      "bars": [
+        60,
+        64,
+        67,
+        68,
+        69,
+        52,
+        42
+      ]
+    },
+    {
+      "junction_id": "JNC-012",
+      "name": "Outer Ring North Cloverleaf",
+      "corridor": "Highway Junction",
+      "division": "North",
+      "precinct": "North-03",
+      "coordinates": {
+        "lat": 13.028,
+        "lng": 77.575
+      },
+      "current_speed_kmh": 24,
+      "free_flow_speed_kmh": 60,
+      "vehicle_count_per_min": 95,
+      "capacity_limit": 150,
+      "congestion_pct": 60,
+      "status": "MEDIUM",
+      "severity": "Medium",
+      "score": 60,
+      "priority_intelligence_score": 60,
+      "delay_minutes": 7,
+      "recurrence_rate_pct": 43,
+      "recurring_days": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "frequency": "3/7 days",
+      "peak_hour": "8:00 \u2013 9:30 AM",
+      "deterioration_pct": -1.2,
+      "trend": "Improving",
+      "is_recurring": false,
+      "data_confidence_pct": 97.9,
+      "data_sample_count": 3250,
+      "assigned_patrol_officer": "Officer B. Roy (Badge: B-215)",
+      "historical_peak_hours": [
+        "08:00-09:30 AM",
+        "17:30-19:00 PM"
+      ],
+      "ml_forecast_30m": 58,
+      "recommended_action": "Maintain highway interchange ramp metering.",
+      "image_url": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        64,
+        63,
+        62,
+        61,
+        60,
+        60,
+        60
+      ],
+      "bars": [
+        58,
+        60,
+        62,
+        63,
+        64,
+        48,
+        38
+      ]
+    },
+    {
+      "junction_id": "JNC-013",
+      "name": "East Port Overpass",
+      "corridor": "Freight Arterial",
+      "division": "East",
+      "precinct": "East-01",
+      "coordinates": {
+        "lat": 12.98,
+        "lng": 77.66
+      },
+      "current_speed_kmh": 23,
+      "free_flow_speed_kmh": 50,
+      "vehicle_count_per_min": 92,
+      "capacity_limit": 150,
+      "congestion_pct": 58,
+      "status": "MEDIUM",
+      "severity": "Medium",
+      "score": 58,
+      "priority_intelligence_score": 58,
+      "delay_minutes": 7,
+      "recurrence_rate_pct": 43,
+      "recurring_days": [
+        "Tue",
+        "Thu",
+        "Sat"
+      ],
+      "frequency": "3/7 days",
+      "peak_hour": "10:00 \u2013 12:00 PM",
+      "deterioration_pct": 0.8,
+      "trend": "Stable",
+      "is_recurring": false,
+      "data_confidence_pct": 96.8,
+      "data_sample_count": 2900,
+      "assigned_patrol_officer": "Officer K. Iyer (Badge: B-220)",
+      "historical_peak_hours": [
+        "10:00-12:00 PM",
+        "20:00-22:00 PM"
+      ],
+      "ml_forecast_30m": 59,
+      "recommended_action": "Regulate heavy trailer entry hours to overnight window.",
+      "image_url": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        57,
+        58,
+        59,
+        58,
+        58,
+        59,
+        58
+      ],
+      "bars": [
+        55,
+        57,
+        60,
+        61,
+        62,
+        45,
+        35
+      ]
+    },
+    {
+      "junction_id": "JNC-014",
+      "name": "Botanical Gardens Gate",
+      "corridor": "Parkway Promenade",
+      "division": "South",
+      "precinct": "South-03",
+      "coordinates": {
+        "lat": 12.95,
+        "lng": 77.585
+      },
+      "current_speed_kmh": 26,
+      "free_flow_speed_kmh": 45,
+      "vehicle_count_per_min": 85,
+      "capacity_limit": 150,
+      "congestion_pct": 52,
+      "status": "MEDIUM",
+      "severity": "Medium",
+      "score": 52,
+      "priority_intelligence_score": 52,
+      "delay_minutes": 5,
+      "recurrence_rate_pct": 28,
+      "recurring_days": [
+        "Sat",
+        "Sun"
+      ],
+      "frequency": "2/7 days",
+      "peak_hour": "4:00 \u2013 7:00 PM",
+      "deterioration_pct": -3.5,
+      "trend": "Improving",
+      "is_recurring": false,
+      "data_confidence_pct": 98.2,
+      "data_sample_count": 3120,
+      "assigned_patrol_officer": "Sub-Insp. S. Bose (Badge: B-224)",
+      "historical_peak_hours": [
+        "16:00-19:00 PM"
+      ],
+      "ml_forecast_30m": 50,
+      "recommended_action": "Tourist weekend parking lot marshalling.",
+      "image_url": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        55,
+        54,
+        53,
+        53,
+        52,
+        52,
+        52
+      ],
+      "bars": [
+        35,
+        38,
+        40,
+        42,
+        50,
+        68,
+        65
+      ]
+    },
+    {
+      "junction_id": "JNC-015",
+      "name": "Suburban Metro Terminal",
+      "corridor": "Commuter Rail Junction",
+      "division": "West",
+      "precinct": "West-03",
+      "coordinates": {
+        "lat": 12.99,
+        "lng": 77.51
+      },
+      "current_speed_kmh": 28,
+      "free_flow_speed_kmh": 50,
+      "vehicle_count_per_min": 80,
+      "capacity_limit": 150,
+      "congestion_pct": 48,
+      "status": "MEDIUM",
+      "severity": "Medium",
+      "score": 48,
+      "priority_intelligence_score": 48,
+      "delay_minutes": 5,
+      "recurrence_rate_pct": 28,
+      "recurring_days": [
+        "Mon",
+        "Fri"
+      ],
+      "frequency": "2/7 days",
+      "peak_hour": "7:30 \u2013 9:00 AM",
+      "deterioration_pct": -2.0,
+      "trend": "Improving",
+      "is_recurring": false,
+      "data_confidence_pct": 97.6,
+      "data_sample_count": 3050,
+      "assigned_patrol_officer": "Officer N. Reddy (Badge: B-228)",
+      "historical_peak_hours": [
+        "07:30-09:00 AM",
+        "18:00-19:30 PM"
+      ],
+      "ml_forecast_30m": 47,
+      "recommended_action": "Feeder bus bay alignment.",
+      "image_url": "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        52,
+        51,
+        50,
+        49,
+        49,
+        48,
+        48
+      ],
+      "bars": [
+        45,
+        46,
+        48,
+        49,
+        52,
+        38,
+        30
+      ]
+    },
+    {
+      "junction_id": "JNC-016",
+      "name": "East Lake Bypass",
+      "corridor": "Eastern Peripheral Way",
+      "division": "East",
+      "precinct": "East-02",
+      "coordinates": {
+        "lat": 12.965,
+        "lng": 77.68
+      },
+      "current_speed_kmh": 40,
+      "free_flow_speed_kmh": 60,
+      "vehicle_count_per_min": 65,
+      "capacity_limit": 150,
+      "congestion_pct": 36,
+      "status": "LOW",
+      "severity": "Low",
+      "score": 36,
+      "priority_intelligence_score": 36,
+      "delay_minutes": 2,
+      "recurrence_rate_pct": 14,
+      "recurring_days": [
+        "Fri"
+      ],
+      "frequency": "1/7 days",
+      "peak_hour": "6:00 \u2013 7:30 PM",
+      "deterioration_pct": -4.0,
+      "trend": "Improving",
+      "is_recurring": false,
+      "data_confidence_pct": 99.0,
+      "data_sample_count": 3700,
+      "assigned_patrol_officer": "Officer V. Gupta (Badge: B-310)",
+      "historical_peak_hours": [
+        "18:00-19:30 PM"
+      ],
+      "ml_forecast_30m": 35,
+      "recommended_action": "Standard radar speed enforcement.",
+      "image_url": "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        40,
+        39,
+        38,
+        37,
+        37,
+        36,
+        36
+      ],
+      "bars": [
+        30,
+        32,
+        34,
+        35,
+        38,
+        42,
+        35
+      ]
+    },
+    {
+      "junction_id": "JNC-017",
+      "name": "North Hill Overlook",
+      "corridor": "Ridge Route",
+      "division": "North",
+      "precinct": "North-04",
+      "coordinates": {
+        "lat": 13.06,
+        "lng": 77.56
+      },
+      "current_speed_kmh": 42,
+      "free_flow_speed_kmh": 60,
+      "vehicle_count_per_min": 58,
+      "capacity_limit": 150,
+      "congestion_pct": 32,
+      "status": "LOW",
+      "severity": "Low",
+      "score": 32,
+      "priority_intelligence_score": 32,
+      "delay_minutes": 2,
+      "recurrence_rate_pct": 14,
+      "recurring_days": [
+        "Sun"
+      ],
+      "frequency": "1/7 days",
+      "peak_hour": "5:00 \u2013 7:00 PM",
+      "deterioration_pct": -1.5,
+      "trend": "Stable",
+      "is_recurring": false,
+      "data_confidence_pct": 98.7,
+      "data_sample_count": 3400,
+      "assigned_patrol_officer": "Officer M. Joshi (Badge: B-315)",
+      "historical_peak_hours": [
+        "17:00-19:00 PM"
+      ],
+      "ml_forecast_30m": 31,
+      "recommended_action": "Weekend leisure traffic advisory on VMS display.",
+      "image_url": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        35,
+        34,
+        33,
+        33,
+        32,
+        32,
+        32
+      ],
+      "bars": [
+        25,
+        26,
+        28,
+        30,
+        32,
+        38,
+        40
+      ]
+    },
+    {
+      "junction_id": "JNC-018",
+      "name": "Sports Complex South",
+      "corridor": "Arena Boulevard",
+      "division": "South",
+      "precinct": "South-04",
+      "coordinates": {
+        "lat": 12.925,
+        "lng": 77.595
+      },
+      "current_speed_kmh": 45,
+      "free_flow_speed_kmh": 60,
+      "vehicle_count_per_min": 50,
+      "capacity_limit": 150,
+      "congestion_pct": 28,
+      "status": "LOW",
+      "severity": "Low",
+      "score": 28,
+      "priority_intelligence_score": 28,
+      "delay_minutes": 1,
+      "recurrence_rate_pct": 14,
+      "recurring_days": [
+        "Sat"
+      ],
+      "frequency": "1/7 days",
+      "peak_hour": "6:00 \u2013 9:00 PM",
+      "deterioration_pct": 0.0,
+      "trend": "Stable",
+      "is_recurring": false,
+      "data_confidence_pct": 99.3,
+      "data_sample_count": 3800,
+      "assigned_patrol_officer": "Officer K. Das (Badge: B-320)",
+      "historical_peak_hours": [
+        "18:00-21:00 PM"
+      ],
+      "ml_forecast_30m": 28,
+      "recommended_action": "Event day signal plan pre-programmed.",
+      "image_url": "https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=600&auto=format&fit=crop&q=80",
+      "sparkline": [
+        30,
+        29,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "bars": [
+        20,
+        22,
+        24,
+        25,
+        28,
+        45,
+        35
+      ]
+    }
+  ]
+}

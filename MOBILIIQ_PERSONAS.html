@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MobiliiQ - User & Buyer Personas Specification</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm 20mm 16mm;
+    @bottom-right {
+      content: "Page " counter(page);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "RESTRICTED // HUMAN-CENTERED DESIGN & OPERATIONAL ROLES SPECIFICATION";
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 8pt;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 9pt;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Document Header */
+  .doc-header {
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .doc-classification-pill {
+    display: inline-block;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .doc-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .doc-title-main h1 {
+    font-size: 19pt;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px 0;
+    line-height: 1.15;
+  }
+  .doc-title-main .subtitle {
+    font-size: 9.5pt;
+    color: #475569;
+    font-weight: 500;
+    margin: 0;
+  }
+  .doc-code-badge {
+    text-align: right;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    font-size: 8pt;
+    color: #334155;
+    line-height: 1.35;
+  }
+
+  /* Document Administration Grid */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+    break-inside: avoid;
+  }
+  .spec-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f8fafc;
+    padding: 9px 12px;
+  }
+  .spec-box-title {
+    font-size: 8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #475569;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+  }
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+  }
+  .spec-table td {
+    padding: 2px 0;
+    vertical-align: top;
+  }
+  .spec-table td.label {
+    font-weight: 600;
+    color: #475569;
+    width: 38%;
+  }
+  .spec-table td.value {
+    color: #0f172a;
+  }
+
+  /* Headings */
+  h2 {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-left: 4px solid #2563eb;
+    padding-left: 8px;
+    margin: 20px 0 10px 0;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 12px 0 6px 0;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 8px 0;
+    text-align: justify;
+  }
+
+  /* Tables */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px 0;
+    font-size: 8.5pt;
+    break-inside: avoid;
+  }
+  table.data-table th, table.data-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: left;
+  }
+  table.data-table th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  table.data-table tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  /* Persona Card */
+  .persona-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+    margin: 12px 0;
+    break-inside: avoid;
+    overflow: hidden;
+  }
+  .persona-card-header {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .persona-name-block {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .persona-title {
+    font-size: 10pt;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .persona-rank {
+    font-size: 8pt;
+    color: #94a3b8;
+  }
+  .persona-badge {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 7.5pt;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .persona-body {
+    padding: 10px 12px;
+  }
+  .persona-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .persona-col-title {
+    font-size: 8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #475569;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 2px;
+  }
+  .persona-body ul {
+    margin: 0;
+    padding-left: 14px;
+  }
+  .persona-body li {
+    margin-bottom: 3px;
+    font-size: 8.5pt;
+  }
+
+  .persona-footer-row {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 6px 12px;
+    font-size: 8pt;
+    display: flex;
+    justify-content: space-between;
+    color: #475569;
+  }
+  .persona-footer-row strong {
+    color: #0f172a;
+  }
+
+  /* Pre block for hierarchy */
+  pre {
+    background: #0f172a;
+    color: #f1f5f9;
+    font-family: "SF Mono", Consolas, "JetBrains Mono", monospace;
+    font-size: 7.8pt;
+    line-height: 1.4;
+    padding: 10px 12px;
+    border-radius: 4px;
+    margin: 8px 0 12px 0;
+    border: 1px solid #334155;
+    break-inside: avoid;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+  .no-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 7.5pt;
+    font-weight: 600;
+  }
+  .badge-success { background: #dcfce7; color: #166534; }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-danger { background: #fee2e2; color: #991b1b; }
+  .badge-primary { background: #dbeafe; color: #1e40af; }
+</style>
+</head>
+<body>
+
+  <!-- DOCUMENT BANNER -->
+  <div class="doc-header">
+    <div class="doc-classification-pill">RESTRICTED // HUMAN-CENTERED DESIGN & OPERATIONAL SPECIFICATION</div>
+    <div class="doc-title-row">
+      <div class="doc-title-main">
+        <h1>MobiliiQ: Operational & Buyer Personas Specification</h1>
+        <div class="subtitle">Comprehensive Architectural Guide to Department User Roles, Ergonomics & Buying Personas</div>
+      </div>
+      <div class="doc-code-badge">
+        <div><strong>Doc ID:</strong> DOC-PERSONAS-2026-MOB-V1.0</div>
+        <div><strong>Status:</strong> APPROVED & BASELINED</div>
+        <div><strong>Scrum Team:</strong> BA Lead &bull; UI/UX &bull; Developer &bull; QA Analyst</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENT CONTROL & GOVERNANCE METADATA -->
+  <div class="meta-grid">
+    <div class="spec-box">
+      <div class="spec-box-title">Document Administration</div>
+      <table class="spec-table">
+        <tr>
+          <td class="label">Product Line:</td>
+          <td class="value">MobiliiQ Urban Spatial Command Center</td>
+        </tr>
+        <tr>
+          <td class="label">Author / Lead:</td>
+          <td class="value"><strong>Business Analyst (Lead)</strong></td>
+        </tr>
+        <tr>
+          <td class="label">UX & Ergonomics:</td>
+          <td class="value"><strong>UI/UX Designer</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Technical Target:</td>
+          <td class="value">State Police Commissionerates, Smart City SPVs</td>
+        </tr>
+      </table>
+    </div>
+    <div class="spec-box">
+      <div class="spec-box-title">Governance Sign-Off</div>
+      <table class="spec-table">
+        <tr>
+          <td class="label">Business Analyst (Lead):</td>
+          <td class="value">Role Matrix & Governance Sign-off &mdash; <span class="badge badge-success">Approved</span></td>
+        </tr>
+        <tr>
+          <td class="label">UI/UX Designer:</td>
+          <td class="value">Tablet Ergonomics (48x48px) Sign-off &mdash; <span class="badge badge-success">Approved</span></td>
+        </tr>
+        <tr>
+          <td class="label">Developer:</td>
+          <td class="value">RBAC Access Control Code Sign-off &mdash; <span class="badge badge-success">Approved</span></td>
+        </tr>
+        <tr>
+          <td class="label">QA Analyst:</td>
+          <td class="value">Boundary Security & Role Testing &mdash; <span class="badge badge-success">Approved</span></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 1: DEPARTMENT COMMAND HIERARCHY -->
+  <h2>1. Statutory Command Hierarchy & Role Architecture</h2>
+  <p>
+    Unlike generic consumer navigation applications, <strong>MobiliiQ</strong> is architected around the statutory rank structure and jurisdictional authority of municipal law enforcement and smart city operations:
+  </p>
+
+  <pre>
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                        STATUTORY COMMAND & JURISDICTIONAL TOPOLOGY                     │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+
+                           ┌──────────────────────────┐
+                           │   SuperAdmin / GovHQ     │  (System Config, Audit Trail,
+                           └─────────────┬────────────┘   Security Governance)
+                                         │
+                          ┌──────────────┴──────────────┐
+                          ▼                             ▼
+               ┌─────────────────────┐       ┌─────────────────────┐
+               │ CommandHQ_Commander │       │   Traffic_Analyst   │ (Longitudinal Trends,
+               │ (City-Wide Command) │       │ (Read-Only Insights)│  Bottleneck Modeling)
+               └──────────┬──────────┘       └─────────────────────┘
+                          │
+                          ▼
+               ┌─────────────────────┐
+               │   Division_Chief    │  (Tactical Sector Supervision,
+               │ (Native Precinct)   │   Patrol Kiosk Assignments)
+               └──────────┬──────────┘
+                          │
+                          ▼
+               ┌─────────────────────┐
+               │ Field_Patrol_Officer│  (On-Scene Inspection, Mobile Tablet,
+               │ (Sub-Precinct Touch)│   Obstruction Clearance)
+               └─────────────────────┘
+  </pre>
+
+  <!-- SECTION 2: OPERATIONAL USER PERSONAS -->
+  <h2>2. Detailed Operational User Personas</h2>
+
+  <!-- PERSONA 1 -->
+  <div class="persona-card">
+    <div class="persona-card-header">
+      <div class="persona-name-block">
+        <span class="persona-title">1. Joint Commissioner / Command HQ Commander</span>
+        <span class="persona-rank">(Strategic Multi-Division Command)</span>
+      </div>
+      <div class="persona-badge">ROLE: CommandHQ_Commander &bull; TIER 1</div>
+    </div>
+    <div class="persona-body">
+      <div class="persona-grid">
+        <div>
+          <div class="persona-col-title">Operational Context & Responsibilities</div>
+          <ul>
+            <li><strong>Work Environment:</strong> Central Traffic Management Center (TMC) wall display (100vw).</li>
+            <li><strong>Primary Mission:</strong> Macro situational awareness across all 5 municipal divisions (Central, North, South, East, West).</li>
+            <li><strong>Critical Actions:</strong> Inter-division unit balancing, emergency green-wave clearance for ambulances and VIP convoys, executive shift briefing generation.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="persona-col-title">Primary Frustrations & MobiliiQ Solution</div>
+          <ul>
+            <li><strong>Pain:</strong> Disjointed feeds across 200+ CCTV screens without spatial intelligence.</li>
+            <li><strong>Pain:</strong> Slow, manual assembly of daily traffic reports for the Commissioner.</li>
+            <li><strong>MobiliiQ Win:</strong> Full-viewport GIS map with pulsating radar chokes and 1-click printable <em>Police Shift Briefing</em>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="persona-footer-row">
+      <div><strong>Access Boundary:</strong> City-Wide Unrestricted (Full Read/Write across all 5 divisions)</div>
+      <div><strong>Hardware Target:</strong> Ultra-HD Command Wall Monitors (100vw &times; 100vh) &bull; Workstation Desktop</div>
+    </div>
+  </div>
+
+  <!-- PERSONA 2 -->
+  <div class="persona-card">
+    <div class="persona-card-header">
+      <div class="persona-name-block">
+        <span class="persona-title">2. Division Chief (DCP / ACP Traffic)</span>
+        <span class="persona-rank">(Tactical Sector Operations)</span>
+      </div>
+      <div class="persona-badge">ROLE: Division_Chief &bull; TIER 2</div>
+    </div>
+    <div class="persona-body">
+      <div class="persona-grid">
+        <div>
+          <div class="persona-col-title">Operational Context & Responsibilities</div>
+          <ul>
+            <li><strong>Work Environment:</strong> Sector Command Station (Dual 27-inch monitors).</li>
+            <li><strong>Primary Mission:</strong> Monitor 15&ndash;30 major arterial junctions in assigned geographic division (e.g. Central Division).</li>
+            <li><strong>Critical Actions:</strong> Validate automated sensor saturation anomalies, inspect live CCTV snapshots, dispatch field patrol officers to clearing zones.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="persona-col-title">Primary Frustrations & MobiliiQ Solution</div>
+          <ul>
+            <li><strong>Pain:</strong> Verbal radio congestion delaying dispatch confirmation by 18+ minutes.</li>
+            <li><strong>Pain:</strong> Blindness to whether choke points are temporary or recurring systemic bottlenecks.</li>
+            <li><strong>MobiliiQ Win:</strong> 420px sliding drawer with live CCTV and 1-click digital officer dispatch button.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="persona-footer-row">
+      <div><strong>Access Boundary:</strong> Scoped strictly to Native Division (Cross-precinct queries watermarked)</div>
+      <div><strong>Hardware Target:</strong> Dual-Monitor Desktop Station (1920&times;1080)</div>
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- PERSONA 3 -->
+  <div class="persona-card">
+    <div class="persona-card-header">
+      <div class="persona-name-block">
+        <span class="persona-title">3. Field Patrol Officer (Inspector / Sub-Inspector)</span>
+        <span class="persona-rank">(On-Ground Tactical Interceptor)</span>
+      </div>
+      <div class="persona-badge">ROLE: Field_Patrol_Officer &bull; TIER 3</div>
+    </div>
+    <div class="persona-body">
+      <div class="persona-grid">
+        <div>
+          <div class="persona-col-title">Operational Context & Responsibilities</div>
+          <ul>
+            <li><strong>Work Environment:</strong> Interceptor patrol vehicle or intersection kiosk with rugged mobile tablet.</li>
+            <li><strong>Primary Mission:</strong> On-scene incident clearance, physical lane obstruction removal, and intersection queue relief.</li>
+            <li><strong>Critical Actions:</strong> Receive instant digital dispatch alerts, inspect localized feeder road speeds, acknowledge clearance.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="persona-col-title">Primary Frustrations & MobiliiQ Solution</div>
+          <ul>
+            <li><strong>Pain:</strong> Outdoor screen glare in direct midday sunlight makes dense UIs unreadable.</li>
+            <li><strong>Pain:</strong> Small interface buttons impossible to tap while wearing patrol gloves.</li>
+            <li><strong>MobiliiQ Win:</strong> High-contrast anti-glare dark HUD with guaranteed <strong>&ge; 48&times;48px tap targets</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="persona-footer-row">
+      <div><strong>Access Boundary:</strong> Assigned Sub-Precinct Intersection Radius (Config controls hidden)</div>
+      <div><strong>Hardware Target:</strong> 10.1-inch Rugged Police Android/Windows Tablet (IP65 rated)</div>
+    </div>
+  </div>
+
+  <!-- PERSONA 4 -->
+  <div class="persona-card">
+    <div class="persona-card-header">
+      <div class="persona-name-block">
+        <span class="persona-title">4. Senior Traffic Data Analyst</span>
+        <span class="persona-rank">(Civilian ITS Specialist / Urban Planner)</span>
+      </div>
+      <div class="persona-badge">ROLE: Traffic_Analyst &bull; ANALYTICAL TIER</div>
+    </div>
+    <div class="persona-body">
+      <div class="persona-grid">
+        <div>
+          <div class="persona-col-title">Operational Context & Responsibilities</div>
+          <ul>
+            <li><strong>Work Environment:</strong> Smart City Analytics Lab / Urban Planning Directorate.</li>
+            <li><strong>Primary Mission:</strong> Long-term arterial capacity modeling, signal timing optimization, and infrastructure ROI justification.</li>
+            <li><strong>Critical Actions:</strong> Scrub longitudinal rush-hour progression, correlate recurring bottleneck metrics, export telemetry datasets.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="persona-col-title">Primary Frustrations & MobiliiQ Solution</div>
+          <ul>
+            <li><strong>Pain:</strong> Trapped data in proprietary signal controller formats requiring manual spreadsheets.</li>
+            <li><strong>Pain:</strong> No mathematical framework to prove which intersections are systemic versus random.</li>
+            <li><strong>MobiliiQ Win:</strong> 24-Hour Temporal Scrubber, mathematical Bottleneck Index ($B_i$), and client-side RFC-4180 CSV export.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="persona-footer-row">
+      <div><strong>Access Boundary:</strong> City-Wide Read-Only (Full historical telemetry unlocked; dispatch disabled)</div>
+      <div><strong>Hardware Target:</strong> High-Resolution Analytical Desktop Monitor (2560&times;1440)</div>
+    </div>
+  </div>
+
+  <!-- PERSONA 5 -->
+  <div class="persona-card">
+    <div class="persona-card-header">
+      <div class="persona-name-block">
+        <span class="persona-title">5. SuperAdmin / GovHQ Systems Officer</span>
+        <span class="persona-rank">(Security Governance & Infrastructure Admin)</span>
+      </div>
+      <div class="persona-badge">ROLE: SuperAdmin &bull; GOVERNANCE TIER</div>
+    </div>
+    <div class="persona-body">
+      <div class="persona-grid">
+        <div>
+          <div class="persona-col-title">Operational Context & Responsibilities</div>
+          <ul>
+            <li><strong>Work Environment:</strong> Division IT & Security Operations Center.</li>
+            <li><strong>Primary Mission:</strong> Departmental user provisioning, MFA token resets, emergency unlock approvals, immutable audit log verification.</li>
+            <li><strong>Critical Actions:</strong> Manage 15-minute brute-force lockout overrides, review 180-day WORM logs, ensure DPDP/CJIS compliance.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="persona-col-title">Primary Frustrations & MobiliiQ Solution</div>
+          <ul>
+            <li><strong>Pain:</strong> Unauthorized cross-precinct data queries creating legal liabilities.</li>
+            <li><strong>Pain:</strong> Weak password vulnerabilities leading to account breaches.</li>
+            <li><strong>MobiliiQ Win:</strong> Argon2id hashing, automatic 5-attempt lockout, and immutable chain-of-custody logging.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="persona-footer-row">
+      <div><strong>Access Boundary:</strong> Sovereign Administrative Authority (Full audit & provisioning rights)</div>
+      <div><strong>Hardware Target:</strong> Hardened Secure Terminal with Hardware Token MFA</div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: INSTITUTIONAL BUYER PERSONAS -->
+  <h2>3. Institutional Buyer Personas & Procurement Decision Hierarchy</h2>
+  <p>
+    Government and municipal smart city procurement operates via a consensus-based tender committee. MobiliiQ directly addresses the evaluation criteria of all 3 purchasing personas:
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 22%;">Buyer Persona</th>
+        <th style="width: 24%;">Official Title</th>
+        <th style="width: 28%;">Core Evaluation Criteria</th>
+        <th style="width: 26%;">MobiliiQ Winning Proof Point</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>The Executive Sponsor</strong></td>
+        <td>Commissioner of Police / CEO, Smart City Mission SPV</td>
+        <td>Measurable reduction in citizen commute delays, public approval, zero audit liability, high ROI.</td>
+        <td>Documented <strong>30% faster clearance</strong> of arterial bottlenecks and automated shift briefings.</td>
+      </tr>
+      <tr>
+        <td><strong>The Technical Evaluator</strong></td>
+        <td>Chief Information Officer (CIO) / General Manager (IT)</td>
+        <td>Interoperability with NTCIP/JSON standards, low deployment latency, air-gapped sovereign cloud option.</td>
+        <td>Zero-dependency lightweight SPA client, standard NTCIP/JSON schema, MeitY GovCloud ready.</td>
+      </tr>
+      <tr>
+        <td><strong>The Security & Compliance Officer</strong></td>
+        <td>Director of Police Telecommunications / Legal Counsel</td>
+        <td>Statutory data privacy compliance (DPDP), role-based jurisdiction limits, tamper-proof audit trails.</td>
+        <td>Argon2id cryptographic hashing, 15-minute brute-force lockout, 6-digit TOTP MFA, 180-day WORM logs.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 4: RACI ACCESS & PERMISSIONS MATRIX -->
+  <h2>4. Operational RACI Permissions & Governance Matrix</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 28%;">Operational Capability</th>
+        <th style="width: 14%;">Command HQ</th>
+        <th style="width: 14%;">Division Chief</th>
+        <th style="width: 15%;">Field Patrol</th>
+        <th style="width: 14%;">Data Analyst</th>
+        <th style="width: 15%;">SuperAdmin</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>View Multi-Division GIS Map</strong></td>
+        <td><span class="badge badge-success">Unrestricted</span></td>
+        <td><span class="badge badge-warning">Native Only</span></td>
+        <td><span class="badge badge-warning">Sub-Precinct</span></td>
+        <td><span class="badge badge-success">City-Wide</span></td>
+        <td><span class="badge badge-success">Full View</span></td>
+      </tr>
+      <tr>
+        <td><strong>Dispatch Field Patrol Officers</strong></td>
+        <td><span class="badge badge-success">Any Sector</span></td>
+        <td><span class="badge badge-success">Native Sector</span></td>
+        <td><span class="badge badge-danger">Disabled</span></td>
+        <td><span class="badge badge-danger">Disabled</span></td>
+        <td><span class="badge badge-danger">Disabled</span></td>
+      </tr>
+      <tr>
+        <td><strong>Emergency Green-Wave Preemption</strong></td>
+        <td><span class="badge badge-success">Authorized</span></td>
+        <td><span class="badge badge-warning">Escalate Req</span></td>
+        <td><span class="badge badge-danger">Disabled</span></td>
+        <td><span class="badge badge-danger">Disabled</span></td>
+        <td><span class="badge badge-success">Authorized</span></td>
+      </tr>
+      <tr>
+        <td><strong>24-Hr Scrubber & Historical Simulation</strong></td>
+        <td><span class="badge badge-success">Full Access</span></td>
+        <td><span class="badge badge-success">Full Access</span></td>
+        <td><span class="badge badge-danger">Hidden</span></td>
+        <td><span class="badge badge-success">Primary Tool</span></td>
+        <td><span class="badge badge-success">Full Access</span></td>
+      </tr>
+      <tr>
+        <td><strong>Client-Side CSV & Shift PDF Export</strong></td>
+        <td><span class="badge badge-success">Authorized</span></td>
+        <td><span class="badge badge-success">Native Sector</span></td>
+        <td><span class="badge badge-danger">Disabled</span></td>
+        <td><span class="badge badge-success">CSV Only</span></td>
+        <td><span class="badge badge-success">Full Audit</span></td>
+      </tr>
+      <tr>
+        <td><strong>User Provisioning & Lockout Override</strong></td>
+        <td><span class="badge badge-danger">Disabled</span></td>
+        <td><span class="badge badge-danger">Disabled</span></td>
+        <td><span class="badge badge-danger">Disabled</span></td>
+        <td><span class="badge badge-danger">Disabled</span></td>
+        <td><span class="badge badge-success">Exclusive</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+</html>

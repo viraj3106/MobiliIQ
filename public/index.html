@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MobiliiQ — Traffic Congestion Intelligence Command</title>
+  <meta name="description" content="MobiliiQ helps municipal traffic operators identify recurring congestion hotspots, predict priority choke points, and dispatch tactical field units through an interactive command center.">
+  
+  <!-- Modern Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  
+  <!-- Local Resilient Leaflet CSS & JS -->
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <script src="vendor/leaflet/leaflet.js"></script>
+  
+  <!-- Custom Application Styles with Cache Buster -->
+  <link rel="stylesheet" href="styles.css?v=3.0">
+  <style>
+    /* Critical Unclippable Segmented Switcher Styles for Studio */
+    .analytics-dialog {
+      height: 88vh !important;
+      max-height: 90vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    .analytics-dialog .modal-header,
+    .analytics-dialog .modal-footer {
+      flex-shrink: 0 !important;
+    }
+    #analyticsTabBar.analytics-tab-bar {
+      flex-shrink: 0 !important;
+      display: flex !important;
+      min-height: 52px !important;
+      height: 52px !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 6px 20px !important;
+      background: #F8FAFC !important;
+      border-bottom: 1px solid #E2E8F0 !important;
+      overflow-x: auto !important;
+      box-sizing: border-box !important;
+    }
+    #analyticsTabBar .analytics-tab-btn {
+      flex-shrink: 0 !important;
+      min-height: 38px !important;
+      height: 38px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 0 14px !important;
+      box-sizing: border-box !important;
+    }
+    .analytics-dialog .analytics-modal-body {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full App Layout: Left Sidebar + Main Viewport -->
+  <div class="app-layout">
+
+    <!-- LEFT SIDEBAR NAVIGATION RAIL -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-icon" title="MobiliiQ Platform">
+          <i class="ph-fill ph-navigation-arrow"></i>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="sidebar-nav-item active" id="navItemDashboard" title="Operations Dashboard">
+          <i class="ph-bold ph-squares-four"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#map" class="sidebar-nav-item" id="navItemMap" title="GIS Map View">
+          <i class="ph-bold ph-map-trifold"></i>
+          <span>Map</span>
+        </a>
+        <a href="#analytics" class="sidebar-nav-item" id="navItemAnalytics" title="Animative Analytics Studio">
+          <i class="ph-bold ph-chart-line-up"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="#dispatch" class="sidebar-nav-item" id="navItemDispatch" title="Tactical Dispatch Log">
+          <i class="ph-bold ph-paper-plane-tilt"></i>
+          <span>Dispatch</span>
+        </a>
+        <a href="#fleet" class="sidebar-nav-item" id="navItemFleet" title="Field Fleet Status">
+          <i class="ph-bold ph-truck"></i>
+          <span>Fleet</span>
+        </a>
+        <a href="#reports" class="sidebar-nav-item" id="navItemReports" title="Police Shift Briefing Reports">
+          <i class="ph-bold ph-file-text"></i>
+          <span>Reports</span>
+        </a>
+        <a href="#settings" class="sidebar-nav-item" id="navItemSettings" title="System Settings &amp; API Configuration">
+          <i class="ph-bold ph-gear"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a href="/pitch_deck.html" target="_blank" class="sidebar-pitch-btn" title="AI-PDLC Official Hackathon Pitch Deck">
+          <i class="ph-fill ph-presentation"></i>
+          <span>Pitch Deck</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN OPERATIONS VIEWPORT -->
+    <div class="app-main">
+
+      <!-- TOP OPERATIONS NAVIGATION BAR -->
+      <header class="top-navbar" id="topNavbar">
+        <div class="nav-brand-section">
+          <div class="brand-text-wrap">
+            <span class="brand-title">MobiliiQ</span>
+            <span class="brand-subtitle">Traffic Congestion Intelligence</span>
+          </div>
+        </div>
+
+        <!-- Global Search Bar with Real Geocoding Dropdown -->
+        <div class="nav-search-container">
+          <div class="nav-search-wrap">
+            <i class="ph ph-magnifying-glass search-icon"></i>
+            <input type="text" id="globalSearchInput" placeholder="Search junctions, corridors, or locations..." autocomplete="off">
+            <button class="search-clear-btn" id="searchClearBtn" style="display:none;" title="Clear search">
+              <i class="ph ph-x"></i>
+            </button>
+          </div>
+          <!-- Real Geocoding Dropdown Results List -->
+          <div class="search-dropdown-results" id="searchDropdownResults" style="display:none;"></div>
+        </div>
+
+        <!-- Right Header Cluster -->
+        <div class="nav-right-cluster">
+          <!-- Persona / Role Selector -->
+          <div class="nav-dropdown-pill" id="operationsDropdownPill" title="Operating Persona Tier">
+            <i class="ph ph-shield-check"></i>
+            <select id="userRoleSelect" class="clean-role-select">
+              <option value="CommandHQ">Traffic Operations</option>
+              <option value="DivisionChief">Division Chief</option>
+              <option value="FieldPatrol">Field Patrol</option>
+            </select>
+          </div>
+
+          <!-- Live WS Streaming status pill -->
+          <div class="badge-live-stream" id="wsStatusBadge" title="Live Telemetry Status">
+            <span class="live-dot-green"></span>
+            <span id="wsStatusText">LIVE WS STREAMING</span>
+            <span class="latency-tag" id="wsLatencyTag">• 42ms</span>
+          </div>
+
+          <!-- Data Source Pill -->
+          <div class="badge-source" id="dataSourceBadge" title="Live Ingestion &amp; Verification Status">
+            <i class="ph-bold ph-database"></i>
+            <span id="dataSourceText">Simulated Data</span>
+            <i class="ph ph-info info-icon"></i>
+          </div>
+
+          <!-- Operations Clock -->
+          <div class="nav-clock" id="navClock" title="Local System Time">
+            19:31:47  24 Oct 2026
+          </div>
+
+          <!-- Operator Avatar -->
+          <div class="user-profile-badge" title="Active Operations User">
+            <div class="user-avatar-circle">OP</div>
+            <span class="user-role-name">Operator</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- FILTER & MODE BAR -->
+      <div class="filter-toolbar" id="filterBar">
+        <div class="filter-section">
+          <span class="filter-section-title"><i class="ph ph-compass"></i> Division:</span>
+          <div class="filter-chips" id="divisionChips">
+            <button class="chip active" data-division="ALL">All Divisions</button>
+            <button class="chip" data-division="Central">Central (4)</button>
+            <button class="chip" data-division="South">South (5)</button>
+            <button class="chip" data-division="North">North (4)</button>
+            <button class="chip" data-division="East">East (4)</button>
+            <button class="chip" data-division="West">West (3)</button>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <span class="filter-section-title"><i class="ph ph-warning-circle"></i> Severity:</span>
+          <div class="filter-chips" id="severityChips">
+            <button class="chip active" data-severity="ALL">All</button>
+            <button class="chip chip-critical" data-severity="Critical">Critical (80+)</button>
+            <button class="chip chip-high" data-severity="High">High (60-79)</button>
+            <button class="chip chip-moderate" data-severity="Moderate">Moderate (35-59)</button>
+            <button class="chip chip-low" data-severity="Low">Low (&lt;35)</button>
+          </div>
+        </div>
+
+        <div class="filter-section mode-section">
+          <span class="filter-section-title"><i class="ph ph-broadcast"></i> Mode:</span>
+          <div class="stream-pills" id="streamModePills">
+            <button class="pill active" id="modeLiveBtn" title="Real-time Live Telemetry Feed">
+              <span class="live-stream-dot"></span> Live Stream
+            </button>
+            <button class="pill-nav-arrow" id="btnNextMode" title="Toggle 30m Forecast / Scrubber">
+              <i class="ph ph-caret-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scoped Role Banner -->
+        <div class="contextual-role-badge" id="roleScopeBanner" style="display: none;">
+          <i class="ph-fill ph-lock-key"></i>
+          <span id="roleScopeBannerText">Precinct Scoped</span>
+        </div>
+      </div>
+
+      <!-- MAIN DASHBOARD CONTENT SHELL -->
+      <main class="dashboard-shell" id="dashboardShell">
+
+        <!-- KPI SUMMARY ROW (6 Enterprise Metric Cards) -->
+        <section class="kpi-grid">
+          <!-- Card 1: Monitored Junctions -->
+          <div class="kpi-card" id="cardTotalHotspots">
+            <div class="kpi-top">
+              <div class="kpi-icon-pill icon-blue"><i class="ph-fill ph-map-pin"></i></div>
+              <span class="kpi-label">Monitored Junctions</span>
+            </div>
+            <div class="kpi-body">
+              <span class="kpi-val" id="kpiTotalHotspots">20</span>
+              <div class="kpi-meta">
+                <span class="kpi-subtext">Across 5 divisions</span>
+                <span class="trend-badge trend-up">↗ 2</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Critical Bottlenecks -->
+          <div class="kpi-card" id="cardCriticalHotspots">
+            <div class="kpi-top">
+              <div class="kpi-icon-pill icon-red"><i class="ph-fill ph-warning-octagon"></i></div>
+              <span class="kpi-label">Critical Bottlenecks</span>
+            </div>
+            <div class="kpi-body">
+              <span class="kpi-val text-red" id="kpiCriticalHotspots">7</span>
+              <div class="kpi-meta">
+                <span class="kpi-subtext">Score &ge; 80 (Urgent)</span>
+                <span class="trend-badge trend-red">↗ 1</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: High-Priority Locations -->
+          <div class="kpi-card" id="cardHighPriority">
+            <div class="kpi-top">
+              <div class="kpi-icon-pill icon-orange"><i class="ph-fill ph-flame"></i></div>
+              <span class="kpi-label">High-Priority Locations</span>
+            </div>
+            <div class="kpi-body">
+              <span class="kpi-val text-orange" id="kpiHighPriority">13</span>
+              <div class="kpi-meta">
+                <span class="kpi-subtext">PIS Score &ge; 70</span>
+                <span class="trend-badge trend-orange">↗ 3</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Arterial Avg Speed -->
+          <div class="kpi-card" id="cardAvgSpeed">
+            <div class="kpi-top">
+              <div class="kpi-icon-pill icon-blue-speed"><i class="ph-fill ph-gauge"></i></div>
+              <span class="kpi-label">Arterial Avg Speed</span>
+            </div>
+            <div class="kpi-body">
+              <span class="kpi-val" id="kpiAvgSpeed">22 km/h</span>
+              <div class="kpi-meta">
+                <span class="kpi-subtext" id="kpiCityCongestionSub">City Congestion: 70%</span>
+                <span class="trend-badge trend-down">↘ 4%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5: Available Field Fleet -->
+          <div class="kpi-card" id="cardAvailableUnits">
+            <div class="kpi-top">
+              <div class="kpi-icon-pill icon-green"><i class="ph-fill ph-police-car"></i></div>
+              <span class="kpi-label">Available Field Fleet</span>
+            </div>
+            <div class="kpi-body">
+              <span class="kpi-val text-green" id="kpiAvailableUnits">6 / 8</span>
+              <div class="kpi-meta">
+                <span class="kpi-subtext" id="kpiTotalUnitsSub">of 8 Total Patrols</span>
+                <span class="trend-badge trend-up">↗ 1</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 6: Active Dispatches -->
+          <div class="kpi-card" id="cardActiveDispatches">
+            <div class="kpi-top">
+              <div class="kpi-icon-pill icon-blue-antenna"><i class="ph-fill ph-broadcast"></i></div>
+              <span class="kpi-label">Active Dispatches</span>
+            </div>
+            <div class="kpi-body">
+              <span class="kpi-val text-blue" id="kpiActiveDispatches">2</span>
+              <div class="kpi-meta">
+                <span class="kpi-subtext">Units En Route</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3-COLUMN OPERATIONS GRID -->
+        <section class="operations-grid">
+
+          <!-- ==================================================================
+               LEFT COLUMN: SMART ACTION QUEUE
+               ================================================================== -->
+          <div class="col-left">
+            <div class="panel-card queue-panel">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <i class="ph-fill ph-target" style="color: #2563EB;"></i>
+                  <span>Smart Action Queue</span>
+                </div>
+                <span class="badge-counter-subtle" id="queueBadge">Top 5 Hotspots</span>
+              </div>
+
+              <!-- Queue List (Ranked Hotspots) -->
+              <div class="queue-list" id="smartActionQueueList">
+                <div class="loading-state">
+                  <div class="spinner"></div>
+                  <span>Streaming congestion intelligence...</span>
+                </div>
+              </div>
+
+              <div class="queue-footer">
+                <a href="#" class="view-all-link" id="btnViewAllHotspots">View All Hotspots &rarr;</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================================================================
+               CENTER COLUMN: MAP & BOTTOM DATA TABLES
+               ================================================================== -->
+          <div class="col-center">
+
+            <!-- Real Interactive Map Card -->
+            <div class="panel-card map-panel">
+              <div class="map-header-bar">
+                <div class="panel-title-group">
+                  <div class="panel-title">
+                    <i class="ph-fill ph-navigation-arrow" style="color: #2563EB;"></i>
+                    <span id="mapTitleText">Bengaluru Traffic Network</span>
+                  </div>
+                  <span class="map-subtitle" id="mapSubtitleText">Simulated Corridors &amp; Hotspots</span>
+                </div>
+                <div class="map-controls">
+                  <button class="btn-map-control btn-greenwave-trigger" id="btnToggleGreenWave" title="Activate Emergency Ambulance Green-Wave Priority Corridor (TRAF-601)">
+                    <i class="ph-fill ph-lightning" style="color: #10B981;"></i> Green-Wave
+                  </button>
+                  <button class="btn-map-control btn-cctv-trigger" id="btnToggleCctvModal" title="Live Edge CCTV & Optical Flow Vehicle Counting (TRAF-701)">
+                    <i class="ph-fill ph-video-camera" style="color: #60A5FA;"></i> Live CCTV &amp; ANPR
+                  </button>
+                  <button class="btn-map-control" id="btnLocateMe" title="Locate My Position via GPS">
+                    <i class="ph-bold ph-crosshair"></i> Locate Me
+                  </button>
+                  <button class="btn-map-control" id="btnToggleHeatmap" title="Toggle Congestion Density Overlays">
+                    <i class="ph ph-circles-three-plus"></i> Heatmap
+                  </button>
+                  <button class="btn-map-control" id="btnResetMapView" title="Reset View to City Center">
+                    <i class="ph ph-arrows-out-cardinal"></i> Center
+                  </button>
+                  <button class="btn-map-control" id="btnFullscreenMap" title="Toggle Fullscreen Map">
+                    <i class="ph ph-corners-out"></i> Fullscreen
+                  </button>
+                </div>
+              </div>
+
+              <!-- Map Tile Error Banner (Honest Fallback) -->
+              <div class="map-error-banner" id="mapTileErrorBanner" style="display: none;">
+                <i class="ph ph-warning"></i>
+                <span id="mapErrorBannerText">Live traffic data unavailable for this area. Showing base GIS map.</span>
+              </div>
+
+              <!-- Map Container -->
+              <div class="leaflet-map-wrapper" id="leafletMapWrapper">
+                <!-- Floating On-Map Fullscreen Action Button -->
+                <button class="map-floating-fs-btn" id="btnFloatingFullscreen" title="Toggle Fullscreen Map Mode (Esc to Exit)">
+                  <i class="ph-bold ph-corners-out"></i>
+                  <span>Fullscreen</span>
+                </button>
+
+                <!-- Floating Emergency Green-Wave Active HUD (TRAF-601) -->
+                <div class="greenwave-active-hud" id="greenWaveHud" style="display: none;">
+                  <div class="greenwave-pulse-ring"></div>
+                  <div class="greenwave-hud-content">
+                    <div class="greenwave-hud-title">
+                      <i class="ph-fill ph-lightning" style="color: #10B981;"></i>
+                      <span>EMERGENCY GREEN-WAVE ACTIVE</span>
+                      <span class="badge-preempt">6 SIGNALS LOCKED</span>
+                    </div>
+                    <div class="greenwave-hud-details">
+                      <div>Route: <strong>MG Road ➔ Victoria Hospital Trauma Center</strong></div>
+                      <div>Priority Unit: <strong>AMBULANCE-MED-01</strong> · Signals Preempted</div>
+                      <div class="greenwave-hud-eta">ETA: <strong id="gwEtaCountdown">03:30</strong> · <span style="color: #10B981; font-weight: 700;">48% Transit Time Saved</span></div>
+                    </div>
+                    <button class="btn-cancel-gw" id="btnDeactivateGreenWave"><i class="ph ph-x"></i> Cancel Corridor</button>
+                  </div>
+                </div>
+
+                <div id="leafletMapContainer" style="width: 100%; height: 480px; display: block; position: relative;"></div>
+
+                <!-- Floating Legend Overlay Group (Dots with Color Effect) -->
+                <div class="map-floating-legend-cluster">
+                  <div class="floating-legend-box">
+                    <div class="legend-box-title">Corridor Severity</div>
+                    <div class="legend-item"><span class="legend-dot dot-low"></span> Low</div>
+                    <div class="legend-item"><span class="legend-dot dot-moderate"></span> Moderate</div>
+                    <div class="legend-item"><span class="legend-dot dot-high"></span> High</div>
+                    <div class="legend-item"><span class="legend-dot dot-critical"></span> Critical</div>
+                  </div>
+
+                  <div class="floating-legend-box">
+                    <div class="legend-box-title">Field Units</div>
+                    <div class="legend-item"><span class="legend-dot dot-unit-cruiser"></span> Police Cruiser</div>
+                    <div class="legend-item"><span class="legend-dot dot-unit-bike"></span> Motorcycle</div>
+                    <div class="legend-item"><span class="legend-dot dot-unit-ambulance"></span> Ambulance</div>
+                  </div>
+
+                  <div class="floating-legend-box">
+                    <div class="legend-box-title">Hotspots</div>
+                    <div class="legend-item"><span class="legend-dot dot-hotspot-pulse"></span> Congestion Hotspot</div>
+                    <div class="legend-item"><span class="legend-dot dot-hotspot-selected"></span> Selected Hotspot</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Row: 2 Side-by-Side Cards (Field Fleet + Recent Dispatch Log) -->
+            <div class="center-bottom-grid">
+
+              <!-- Card 1: Field Fleet Table -->
+              <div class="panel-card table-panel" id="fleetPanelCard">
+                <div class="panel-header">
+                  <div class="panel-title">
+                    <i class="ph-fill ph-truck" style="color: #2563EB;"></i>
+                    <span>Field Fleet</span>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table fleet-table" id="fieldFleetTable">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Call Sign</th>
+                        <th>Type</th>
+                        <th>Corridor</th>
+                        <th>Speed</th>
+                        <th>Status</th>
+                        <th>Fuel</th>
+                      </tr>
+                    </thead>
+                    <tbody id="fieldFleetTbody">
+                      <!-- Rendered by app.js -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Card 2: Recent Dispatch Log Table -->
+              <div class="panel-card table-panel" id="dispatchPanelCard">
+                <div class="panel-header">
+                  <div class="panel-title">
+                    <i class="ph-fill ph-clipboard-text" style="color: #2563EB;"></i>
+                    <span>Recent Dispatch Log</span>
+                  </div>
+                  <a href="#" class="view-all-link" id="btnViewAllDispatches">View All &rarr;</a>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table dispatch-table" id="dispatchLogTable">
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>Hotspot</th>
+                        <th>Unit</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dispatchLogTbody">
+                      <!-- Rendered by app.js -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ==================================================================
+               RIGHT COLUMN: JUNCTION INSPECTOR + SYSTEM STATUS
+               ================================================================== -->
+          <div class="col-right">
+
+            <!-- Junction Inspector Card -->
+            <div class="panel-card inspector-panel" id="junctionInspectorCard">
+              <div class="inspector-header">
+                <div class="inspector-title-wrap">
+                  <div class="inspector-badge-row">
+                    <i class="ph-fill ph-map-pin" style="color: #2563EB;"></i>
+                    <span class="inspector-section-label">Junction Inspector</span>
+                  </div>
+                  <h3 class="inspector-name" id="inspectHotspotName">Silk Board Interchange</h3>
+                  <div class="inspector-corridor" id="inspectCorridorName">Outer Ring Road (Tech Corridor)</div>
+                </div>
+                <span class="badge-severity chip-critical" id="inspectSeverityBadge">Critical</span>
+              </div>
+
+              <!-- 3 Key Metric Score Tiles -->
+              <div class="score-tiles-grid">
+                <div class="score-tile">
+                  <div class="score-tile-label">Congestion Score</div>
+                  <div class="score-tile-val text-red" id="inspectCongestionScore">92</div>
+                  <div class="score-tile-scale">/ 100</div>
+                </div>
+                <div class="score-tile">
+                  <div class="score-tile-label">Priority Score</div>
+                  <div class="score-tile-val text-red" id="inspectPriorityScore">91</div>
+                  <div class="score-tile-scale">/ 100</div>
+                </div>
+                <div class="score-tile">
+                  <div class="score-tile-label">Recurrence Index</div>
+                  <div class="score-tile-val text-orange" id="inspectRecurrenceIndex">78</div>
+                  <div class="score-tile-scale">/ 100</div>
+                </div>
+              </div>
+
+              <!-- Key Sensor Metrics Row -->
+              <div class="inspector-stats-row">
+                <div class="stat-item">
+                  <span class="stat-label">Avg. Speed</span>
+                  <span class="stat-value" id="inspectAvgSpeed">12 km/h</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">Saturation</span>
+                  <span class="stat-value" id="inspectDensity">0.93</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">Trend</span>
+                  <span class="stat-value text-red" id="inspectTrendDelta">&nearr; Worsening</span>
+                </div>
+              </div>
+
+              <!-- Priority Calculation Formula -->
+              <div class="formula-box">
+                <div class="formula-title">Priority Calculation</div>
+                <div class="formula-equation" id="inspectFormulaSubstituted">(92 &times; 0.65) + (78 &times; 0.35) = 91</div>
+                <div class="formula-sub">Congestion (65%) + Recurrence (35%)</div>
+              </div>
+
+              <div class="inspector-timestamp-row">
+                <span>Last Updated</span>
+                <strong id="inspectLastUpdated">19:31:12 (Simulated)</strong>
+              </div>
+
+              <!-- Deploy Action Button -->
+              <button class="btn-deploy-primary" id="btnDispatchUnit" onclick="window.dispatchSelectedHotspot()">
+                <i class="ph-fill ph-paper-plane-tilt"></i> Deploy Nearest Unit
+              </button>
+
+              <!-- Live CCTV Stream Button (TRAF-701) -->
+              <button class="btn-cctv-inspector-open" id="btnInspectLiveCctv" onclick="window.openCctvForSelectedHotspot()">
+                <i class="ph-bold ph-video-camera"></i> Live CCTV &amp; Optical Stream
+              </button>
+
+              <!-- 6h Congestion Trend Chart -->
+              <div class="trend-chart-card">
+                <div class="trend-chart-header">
+                  <span>Congestion Trend (Last 6 Hours)</span>
+                  <span class="trend-tag text-red">&nearr; Rising</span>
+                </div>
+                <div class="trend-chart-svg" id="inspectSparklineContainer">
+                  <!-- SVG dynamically populated -->
+                </div>
+                <div class="trend-chart-axis">
+                  <span>13:00</span>
+                  <span>14:00</span>
+                  <span>15:00</span>
+                  <span>16:00</span>
+                  <span>17:00</span>
+                  <span>18:00</span>
+                  <span>19:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- SYSTEM STATUS CARD -->
+            <div class="panel-card system-status-panel" id="systemStatusPanel">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <i class="ph-fill ph-pulse" style="color: #2563EB;"></i>
+                  <span>System Status</span>
+                </div>
+              </div>
+              <div class="status-items-list">
+                <div class="status-row">
+                  <span class="status-name"><i class="ph ph-info"></i> Traffic Provider</span>
+                  <span class="status-badge-val" id="statusTrafficProvider">
+                    <span class="status-dot dot-green"></span> Connected TomTom Traffic
+                  </span>
+                </div>
+                <div class="status-row">
+                  <span class="status-name"><i class="ph ph-info"></i> Database</span>
+                  <span class="status-badge-val" id="statusDatabase">
+                    <span class="status-dot dot-green"></span> Connected PostgreSQL
+                  </span>
+                </div>
+                <div class="status-row">
+                  <span class="status-name"><i class="ph ph-info"></i> WebSocket</span>
+                  <span class="status-badge-val" id="statusWebSocket">
+                    <span class="status-dot dot-green"></span> Connected 42ms
+                  </span>
+                </div>
+                <div class="status-row">
+                  <span class="status-name"><i class="ph ph-info"></i> Last Traffic Update</span>
+                  <span class="status-time-val" id="statusLastTrafficUpdate">19:31:12 (2s ago)</span>
+                </div>
+                <div class="status-row">
+                  <span class="status-name"><i class="ph ph-info"></i> Data Source</span>
+                  <span class="status-source-val" id="statusDataSource">Live + Simulated <i class="ph ph-info"></i></span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODALS & DIALOGS
+       ========================================================================== -->
+
+  <!-- Modal 1: Explainable AI Breakdown Modal ("Why #1?") -->
+  <div class="modal-backdrop" id="explainModal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="explainModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title" id="explainModalTitle">
+          <i class="ph-fill ph-calculator" style="color:#2563EB"></i>
+          <span>Explainable Priority Intelligence Breakdown</span>
+        </div>
+        <button class="modal-close-btn" onclick="window.closeModal('explainModal')" aria-label="Close modal">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="explainModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-modal-secondary" onclick="window.closeModal('explainModal')">Close</button>
+        <button class="btn-modal-primary" id="btnModalDispatchFromExplain">
+          <i class="ph-fill ph-paper-plane-tilt"></i> Dispatch Unit Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: 7x24 Recurring Bottleneck Heatmap Matrix Modal -->
+  <div class="modal-backdrop" id="weeklyMatrixModal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="matrixModalTitle">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div class="modal-title" id="matrixModalTitle">
+          <i class="ph-fill ph-chart-scatter" style="color:#2563EB"></i>
+          <span>7-Day &times; 24-Hour Congestion Recurrence Fingerprint</span>
+        </div>
+        <button class="modal-close-btn" onclick="window.closeModal('weeklyMatrixModal')" aria-label="Close modal">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+          Temporal heatmap matrix mapping city-wide saturation across Monday through Sunday. Highlights chronic rush-hour corridors versus transient, non-recurring delays.
+        </p>
+        <div class="heatmap-matrix-container" id="weeklyMatrixContainer">
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <span>Generating temporal matrix...</span>
+          </div>
+        </div>
+        <div class="matrix-legend">
+          <span class="legend-item"><span class="matrix-swatch swatch-low"></span> Free Flow (&lt;35)</span>
+          <span class="legend-item"><span class="matrix-swatch swatch-mod"></span> Moderate (35–59)</span>
+          <span class="legend-item"><span class="matrix-swatch swatch-high"></span> Heavy (60–79)</span>
+          <span class="legend-item"><span class="matrix-swatch swatch-crit"></span> Gridlock (80–100)</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-secondary" onclick="window.closeModal('weeklyMatrixModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Multi-Hotspot Side-by-Side Comparison Modal -->
+  <div class="modal-backdrop" id="comparisonModal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="compModalTitle">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div class="modal-title" id="compModalTitle">
+          <i class="ph-fill ph-columns" style="color:#2563EB"></i>
+          <span>Multi-Hotspot Side-by-Side Comparative Matrix</span>
+        </div>
+        <button class="modal-close-btn" onclick="window.closeModal('comparisonModal')" aria-label="Close modal">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="comparisonModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-modal-secondary" onclick="window.closeModal('comparisonModal')">Close</button>
+        <button class="btn-modal-primary" id="btnClearComparison">Clear Selection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Police Shift Briefing Handover Modal -->
+  <div class="modal-backdrop" id="briefingModal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="briefModalTitle">
+    <div class="modal-dialog modal-dialog-lg print-target">
+      <div class="modal-header">
+        <div class="modal-title" id="briefModalTitle">
+          <i class="ph-fill ph-file-text" style="color:#2563EB"></i>
+          <span>Police Shift Briefing Handover Report</span>
+        </div>
+        <div class="modal-header-actions">
+          <button class="tool-btn" onclick="window.printBriefing()" title="Print / Save PDF">
+            <i class="ph ph-printer"></i> Print / PDF
+          </button>
+          <button class="modal-close-btn" onclick="window.closeModal('briefingModal')" aria-label="Close modal">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body" id="briefingModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-modal-secondary" onclick="window.closeModal('briefingModal')">Close</button>
+        <button class="btn-modal-primary" onclick="window.printBriefing()">
+          <i class="ph ph-printer"></i> Print Handover Document
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Animative Traffic Intelligence & Analytics Studio Modal -->
+  <div class="modal-backdrop" id="analyticsModal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="analyticsModalTitle">
+    <div class="modal-dialog modal-dialog-lg analytics-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="analyticsModalTitle">
+            <i class="ph-fill ph-chart-line-up" style="color:#2563EB"></i>
+            <span>City Traffic Intelligence &amp; Animative Analytics Studio</span>
+          </div>
+          <div class="modal-subtitle">
+            Deterministic Telemetry Analytics, Diurnal Velocity Flux &amp; Arterial Corridor Choke-Point Modeling
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <span class="live-telemetry-badge">
+            <span class="live-dot pulse-slow"></span> LIVE ENGINE SYNC
+          </span>
+          <button class="modal-close-btn" onclick="window.closeModal('analyticsModal')" aria-label="Close modal">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Studio Navigation Tabs (Segmented Intelligence Switcher) -->
+      <nav class="analytics-tab-bar" id="analyticsTabBar" aria-label="Analytics Modes">
+        <button class="analytics-tab-btn active" data-tab="diurnal" title="24-Hour Diurnal Congestion Spline Waveform">
+          <span class="tab-indicator"></span>
+          <i class="ph-bold ph-chart-line"></i>
+          <span class="tab-title">24h Diurnal Waveform</span>
+          <span class="tab-badge">Diurnal Flux</span>
+        </button>
+        <button class="analytics-tab-btn" data-tab="corridors" title="Corridor Velocity vs Delay Dual-Track Bars">
+          <span class="tab-indicator"></span>
+          <i class="ph-bold ph-git-commit"></i>
+          <span class="tab-title">Corridor Velocity &amp; Delays</span>
+          <span class="tab-badge">5 Corridors</span>
+        </button>
+        <button class="analytics-tab-btn" data-tab="recurrence" title="Systemic Recurrence Probability & Choke Points">
+          <span class="tab-indicator"></span>
+          <i class="ph-bold ph-arrows-clockwise"></i>
+          <span class="tab-title">Recurrence &amp; Choke Probability</span>
+          <span class="tab-badge">Top Chokes</span>
+        </button>
+        <button class="analytics-tab-btn" data-tab="pulse" title="High-Frequency 1Hz Live Oscilloscope Telemetry">
+          <span class="tab-indicator"></span>
+          <i class="ph-bold ph-waveform"></i>
+          <span class="tab-title">Live Oscilloscope Pulse</span>
+          <span class="tab-badge pulse-badge">1Hz Live</span>
+        </button>
+      </nav>
+
+      <div class="modal-body analytics-modal-body">
+        <!-- TAB 1: 24-Hour Diurnal Waveform -->
+        <div class="analytics-panel active" id="tabContentDiurnal">
+          <div class="analytics-panel-header">
+            <div class="panel-intro">
+              <h4>Bengaluru Arterial Diurnal Congestion Curve</h4>
+              <p>Aggregated hourly trajectory across 20 monitored choke points, identifying morning &amp; evening rush surges.</p>
+            </div>
+            <div class="diurnal-metric-switcher">
+              <span class="metric-switch-label">Metric:</span>
+              <div class="chip-group">
+                <button class="chip-switch active" data-metric="congestion">Congestion %</button>
+                <button class="chip-switch" data-metric="speed">Velocity (km/h)</button>
+                <button class="chip-switch" data-metric="delay">Delay (mins)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="diurnal-kpi-strip">
+            <div class="diurnal-stat-box am-peak">
+              <span class="stat-tag"><i class="ph-bold ph-sun"></i> AM Morning Peak</span>
+              <span class="stat-time">08:30 – 11:30 AM</span>
+              <span class="stat-val text-red">89.4% Peak Index</span>
+              <span class="stat-sub">ORR &amp; Hosur Rd saturation</span>
+            </div>
+            <div class="diurnal-stat-box pm-peak">
+              <span class="stat-tag"><i class="ph-bold ph-moon-stars"></i> PM Evening Peak</span>
+              <span class="stat-time">17:30 – 21:00 PM</span>
+              <span class="stat-val text-red">93.8% Peak Index</span>
+              <span class="stat-sub">Silk Board &amp; Hebbal bottleneck</span>
+            </div>
+            <div class="diurnal-stat-box off-peak">
+              <span class="stat-tag"><i class="ph-bold ph-coffee"></i> Nighttime Minimum</span>
+              <span class="stat-time">02:00 – 04:30 AM</span>
+              <span class="stat-val text-green">14.2% Free Flow</span>
+              <span class="stat-sub">Expressways uninhibited</span>
+            </div>
+          </div>
+
+          <div class="diurnal-graph-wrapper">
+            <div class="graph-legend-strip">
+              <div class="legend-chip"><span class="legend-color-dot dot-actual"></span> Active Diurnal Spline</div>
+              <div class="legend-chip"><span class="legend-color-dot dot-baseline"></span> 4-Week Baseline Median</div>
+              <div class="legend-chip"><span class="legend-color-dot dot-peak-zone"></span> Severe Congestion Window (&gt;80%)</div>
+            </div>
+            <div class="diurnal-canvas-container" id="diurnalCanvasContainer">
+              <canvas id="diurnalSplineCanvas" width="940" height="280"></canvas>
+              <div class="graph-scrub-cursor" id="graphScrubCursor" style="display: none;">
+                <div class="cursor-line"></div>
+                <div class="cursor-tooltip" id="cursorTooltip"></div>
+              </div>
+            </div>
+            <div class="canvas-x-axis">
+              <span>00:00</span>
+              <span>03:00</span>
+              <span>06:00</span>
+              <span class="peak-tick">09:00 (AM Peak)</span>
+              <span>12:00</span>
+              <span>15:00</span>
+              <span class="peak-tick">18:00 (PM Peak)</span>
+              <span>21:00</span>
+              <span>23:59</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Corridor Velocity & Delay Bars -->
+        <div class="analytics-panel" id="tabContentCorridors" style="display:none;">
+          <div class="analytics-panel-header">
+            <div class="panel-intro">
+              <h4>Arterial Corridor Velocity Degradation &amp; Choke Index</h4>
+              <p>Comparative flow dynamics: Current Observed Velocity vs Uninhibited Free-Flow Reference Speed.</p>
+            </div>
+            <div class="corridor-summary-pill" id="corridorSummaryPill">5 Monitored Arteries</div>
+          </div>
+          <div class="corridor-bars-container" id="corridorBarsList"></div>
+        </div>
+
+        <!-- TAB 3: Systemic Recurrence Radial Gauges -->
+        <div class="analytics-panel" id="tabContentRecurrence" style="display:none;">
+          <div class="analytics-panel-header">
+            <div class="panel-intro">
+              <h4>Chronic Choke-Point Recurrence &amp; Systemic Risk</h4>
+              <p>Calculated multi-day recurrence index distinguishing chronic bottlenecks from transient incident delays.</p>
+            </div>
+          </div>
+          <div class="recurrence-grid" id="recurrenceGaugesList"></div>
+        </div>
+
+        <!-- TAB 4: Live Oscilloscope Pulse Telemetry -->
+        <div class="analytics-panel" id="tabContentPulse" style="display:none;">
+          <div class="analytics-panel-header">
+            <div class="panel-intro">
+              <h4>High-Frequency Oscilloscope Telemetry Stream</h4>
+              <p>Real-time sensor velocity waveform updating at 1Hz frequency. Displays micro-surges and queue shockwaves.</p>
+            </div>
+            <div class="pulse-status-badge">
+              <span class="ws-pulse-dot"></span> 1000ms SAMPLING
+            </div>
+          </div>
+          <div class="pulse-canvas-wrapper">
+            <canvas id="oscilloscopeCanvas" width="940" height="260"></canvas>
+            <div class="pulse-grid-overlay"></div>
+            <div class="pulse-metrics-bar">
+              <div class="pulse-stat"><span>Active Frequency:</span> <strong>1.0 Hz</strong></div>
+              <div class="pulse-stat"><span>Telemetry Amplitude:</span> <strong id="pulseAmpVal">88.4% Max</strong></div>
+              <div class="pulse-stat"><span>Junctions Ingested:</span> <strong>20 Points</strong></div>
+              <div class="pulse-stat"><span>Variance Drift:</span> <strong class="text-green">&plusmn;1.4% Bounded</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-modal-secondary" onclick="window.closeModal('analyticsModal')">Close Studio</button>
+        <button class="btn-modal-primary" onclick="window.printBriefing()">
+          <i class="ph ph-file-arrow-down"></i> Export Analytics Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CCTV OPTICAL FLOW & ANPR INSPECTION MODAL (TRAF-701 / EPIC-7)
+       ===================================================================== -->
+  <div class="cctv-modal-overlay" id="cctvModalOverlay" style="display: none;">
+    <div class="cctv-modal-dialog">
+      <!-- Modal Header -->
+      <div class="cctv-modal-header">
+        <div class="cctv-header-info">
+          <div class="cctv-live-badge">
+            <span class="live-dot-pulse"></span> LIVE RTSP-HLS
+          </div>
+          <div>
+            <h3 class="cctv-title" id="cctvModalTitle">Silk Board Interchange — CAM-01</h3>
+            <span class="cctv-subtitle" id="cctvModalSubtitle">Outer Ring Road (Tech Corridor) · 1080p60 Edge AI Optical Stream</span>
+          </div>
+        </div>
+        <div class="cctv-header-actions">
+          <select class="cctv-camera-select" id="cctvCameraSelect">
+            <option value="CAM-SB-01">Silk Board Interchange (CAM-01)</option>
+            <option value="CAM-MG-04">MG Road Metro Junction (CAM-04)</option>
+            <option value="CAM-TC-02">Trinity Circle Junction (CAM-02)</option>
+            <option value="CAM-RC-03">Richmond Circle Flyover (CAM-03)</option>
+            <option value="CAM-HB-05">Hebbal Flyover North (CAM-05)</option>
+          </select>
+          <button class="cctv-close-btn" id="btnCloseCctvModal" title="Close CCTV Stream">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body: Video Canvas Viewport + Optical Analytics -->
+      <div class="cctv-modal-body">
+        <div class="cctv-viewport-wrapper">
+          <canvas id="cctvOpticalCanvas" width="760" height="428"></canvas>
+          
+          <!-- Tactical HUD OSD Overlay -->
+          <div class="cctv-osd-top">
+            <div class="osd-cam-id" id="osdCameraId">CAM-SB-01 · 60.0 FPS</div>
+            <div class="osd-timestamp" id="osdTimestamp">2026-10-25 11:00:00.000 IST</div>
+          </div>
+          <div class="cctv-osd-bottom">
+            <div class="osd-badge surge" id="osdSurgeAlert"><i class="ph-bold ph-warning"></i> SURGE ALERT: 123% CAPACITY</div>
+            <div class="osd-reticle"><i class="ph ph-crosshair"></i> PTZ AUTO-TRACKING</div>
+          </div>
+        </div>
+
+        <!-- Telemetry & PTZ Control Panel -->
+        <div class="cctv-telemetry-panel">
+          <div class="telemetry-section-title">Optical Flow AI Metrics</div>
+          
+          <div class="cctv-stat-grid">
+            <div class="cctv-stat-card">
+              <span class="cctv-stat-label">Optical Count</span>
+              <strong class="cctv-stat-val text-red" id="cctvOpticalCount">148 <small>veh/min</small></strong>
+              <span class="cctv-stat-sub">Rated Capacity: 120/min</span>
+            </div>
+            <div class="cctv-stat-card">
+              <span class="cctv-stat-label">Junction Saturation</span>
+              <strong class="cctv-stat-val text-red" id="cctvSaturationVal">123%</strong>
+              <span class="cctv-stat-sub text-red" id="cctvSaturationBadge">SURGE ALERT (&gt;120%)</span>
+            </div>
+            <div class="cctv-stat-card">
+              <span class="cctv-stat-label">Average Velocity</span>
+              <strong class="cctv-stat-val" id="cctvAvgVelocity">11.4 <small>km/h</small></strong>
+              <span class="cctv-stat-sub text-orange">Severe Congestion</span>
+            </div>
+            <div class="cctv-stat-card">
+              <span class="cctv-stat-label">ANPR Match Rate</span>
+              <strong class="cctv-stat-val text-green" id="cctvAnprRate">99.4%</strong>
+              <span class="cctv-stat-sub">2,840 plates/hr scan</span>
+            </div>
+          </div>
+
+          <!-- Live ANPR Recent Plates Stream -->
+          <div class="cctv-anpr-stream-box">
+            <div class="anpr-header">
+              <span><i class="ph-bold ph-barcode"></i> Live ANPR License Plate Capture</span>
+              <span class="badge-anpr-live">AI OCR ACTIVE</span>
+            </div>
+            <div class="anpr-plates-list" id="cctvPlatesList">
+              <div class="anpr-plate-row"><span class="plate-num">KA 01 MJ 4921</span><span class="plate-type">SUV / Private</span><span class="plate-conf">99.8%</span></div>
+              <div class="anpr-plate-row"><span class="plate-num">KA 05 EX 3319</span><span class="plate-type">Auto / Commercial</span><span class="plate-conf">99.2%</span></div>
+              <div class="anpr-plate-row"><span class="plate-num">KA 51 MD 9011</span><span class="plate-type">BMTC Bus / Transit</span><span class="plate-conf">99.6%</span></div>
+            </div>
+          </div>
+
+          <!-- Camera PTZ (Pan / Tilt / Zoom) & Sensor Controls -->
+          <div class="cctv-ptz-controls-box">
+            <div class="ptz-title">Camera PTZ Controls (Pan · Tilt · Zoom)</div>
+            <div class="ptz-button-row">
+              <button class="btn-ptz" id="btnPtzPanLeft" title="Pan Left"><i class="ph-bold ph-arrow-left"></i> Pan L</button>
+              <button class="btn-ptz" id="btnPtzCenter" title="Center"><i class="ph-bold ph-arrows-in"></i> Center</button>
+              <button class="btn-ptz" id="btnPtzPanRight" title="Pan Right"><i class="ph-bold ph-arrow-right"></i> Pan R</button>
+            </div>
+            <div class="ptz-button-row">
+              <button class="btn-ptz" id="btnPtzZoomIn" title="Zoom In"><i class="ph-bold ph-magnifying-glass-plus"></i> Zoom +</button>
+              <button class="btn-ptz" id="btnPtzZoomOut" title="Zoom Out"><i class="ph-bold ph-magnifying-glass-minus"></i> Zoom -</button>
+              <button class="btn-ptz" id="btnToggleThermal" title="Toggle Thermal / Night Vision"><i class="ph-bold ph-eye"></i> Thermal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Toast Notifications Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- ES Modules: Map, API, and Application Logic -->
+  <script type="module" src="app.js?v=3.0"></script>
+</body>
+</html>

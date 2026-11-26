@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MobiliiQ — City Traffic Intelligence Dashboard</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%231E64F0'/><path d='M16 8v10M11 13h10' stroke='white' stroke-width='2.5'/></svg>" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Floating Toast Notifications Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Global Dynamic Tooltip -->
+  <div class="floating-tooltip" id="globalTooltip"></div>
+
+  <div class="app-container">
+
+    <!-- ==========================================================================
+         LEFT SIDEBAR (Deep Navy)
+         ========================================================================== -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-icon">
+            <i class="ph-fill ph-map-pin"></i>
+          </div>
+          <div class="sidebar-brand-text">MobiliiQ</div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a class="nav-item active" id="navDashboard" onclick="switchTab('dashboard')">
+            <i class="ph ph-squares-four"></i>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-item" id="navHotspots" onclick="switchTab('hotspots')">
+            <i class="ph ph-map-trifold"></i>
+            <span>Hotspots</span>
+          </a>
+          <a class="nav-item" id="navPeakHour" onclick="switchTab('peak')">
+            <i class="ph ph-chart-line-up"></i>
+            <span>Peak Hour Analysis</span>
+          </a>
+          <a class="nav-item" id="navRecurring" onclick="switchTab('recurring')">
+            <i class="ph ph-clock-counter-clockwise"></i>
+            <span>Recurring Insights</span>
+          </a>
+          <a class="nav-item" id="navReports" onclick="switchTab('reports')">
+            <i class="ph ph-file-text"></i>
+            <span>Reports</span>
+          </a>
+          <a class="nav-item" id="navSettings" onclick="switchTab('settings')">
+            <i class="ph ph-gear"></i>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <i class="ph ph-traffic-signal"></i>
+        <span>Traffic Congestion Intelligence Dashboard</span>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         MAIN WRAPPER
+         ========================================================================== -->
+    <div class="main-wrapper">
+
+      <!-- TOP APP HEADER -->
+      <header class="top-header">
+        <div class="search-box">
+          <i class="ph ph-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Search location, hotspot or area..." onkeyup="handleSearch(this.value)">
+        </div>
+
+        <div class="header-right">
+          <!-- Data Source Indicator (Requirement: clearly label simulated live data) -->
+          <div class="data-source-badge" title="Data Source: Synthetic live transponder stream along Bangalore road vectors">
+            <i class="ph-fill ph-database"></i>
+            <span>DATA: SIMULATED LIVE GPS</span>
+          </div>
+
+          <!-- Live Stream Status Pill (WS Connected / Fallback) -->
+          <div class="mode-indicator-pill connected" id="liveModePill" title="Real-time telemetry WebSocket status">
+            <span class="mode-dot-pulse"></span>
+            <span id="liveModeText">LIVE WS CONNECTED</span>
+          </div>
+
+          <!-- Date Range Selector with Popover Dropdown -->
+          <div style="position: relative;">
+            <button class="header-btn-selector" id="btnDateRange" onclick="togglePopover('datePopover')">
+              <i class="ph ph-calendar-blank"></i>
+              <span id="headerDateRangeLabel">Apr 21, 2025 – Apr 27, 2025</span>
+              <i class="ph ph-caret-down" style="font-size: 11px;"></i>
+            </button>
+            <div class="popover-menu" id="datePopover">
+              <div class="popover-item" onclick="selectDatePreset('today', 'Today (Apr 27, 2025)')">Today (Real-time Live)</div>
+              <div class="popover-item active" onclick="selectDatePreset('7d', 'Apr 21, 2025 – Apr 27, 2025')">Last 7 Days (Apr 21 – 27)</div>
+              <div class="popover-item" onclick="selectDatePreset('30d', 'Mar 28, 2025 – Apr 27, 2025')">Last 30 Days Rolling</div>
+              <div class="popover-item" onclick="selectDatePreset('month', 'Month of April 2025')">Month of April 2025</div>
+            </div>
+          </div>
+
+          <!-- Location Selector -->
+          <div class="header-btn-selector" id="btnLocationFilter">
+            <i class="ph ph-map-pin"></i>
+            <select id="headerAreaSelect" onchange="filterByArea(this.value)" style="border:none; background:transparent; font-weight:500; font-family:inherit; color:inherit; outline:none; cursor:pointer;">
+              <option value="ALL">All Areas</option>
+              <option value="Central">Central Division</option>
+              <option value="South">South Division</option>
+              <option value="North">North Division</option>
+              <option value="West">West Division</option>
+              <option value="East">East Division</option>
+            </select>
+          </div>
+
+          <!-- Notification Bell with Slide Popover -->
+          <div style="position: relative;">
+            <button class="header-icon-btn" id="notifBellBtn" title="Notifications" onclick="togglePopover('notifPopover')">
+              <i class="ph ph-bell"></i>
+              <span class="badge-dot" id="notifBadgeDot"></span>
+            </button>
+            <div class="popover-menu notif-popover" id="notifPopover">
+              <div class="notif-header">
+                <span class="notif-title">Operational Alerts</span>
+                <button class="notif-clear-btn" onclick="clearNotifications()">Mark all read</button>
+              </div>
+              <div class="notif-list" id="notifList">
+                <div class="notif-item" onclick="selectJunctionById('JNC-001')">
+                  <div class="notif-icon" style="background:#FEE2E2; color:#DC2626;"><i class="ph-fill ph-warning-octagon"></i></div>
+                  <div class="notif-text">
+                    <strong>MG Road Junction:</strong> Volume saturation at 88%, +14% vs baseline. Motorcycle unit suggested.
+                    <div class="notif-time">2 mins ago</div>
+                  </div>
+                </div>
+                <div class="notif-item">
+                  <div class="notif-icon" style="background:#DCFCE7; color:#16A34A;"><i class="ph-fill ph-ambulance"></i></div>
+                  <div class="notif-text">
+                    <strong>Green Wave Pre-emption:</strong> Emergency transit active on Central Medical Corridor.
+                    <div class="notif-time">14 mins ago</div>
+                  </div>
+                </div>
+                <div class="notif-item" onclick="selectJunctionById('JNC-002')">
+                  <div class="notif-icon" style="background:#FEF3C7; color:#D97706;"><i class="ph-fill ph-bus"></i></div>
+                  <div class="notif-text">
+                    <strong>Central Bus Stand:</strong> Outbound merge delays detected. Recommended signal cycle +30s.
+                    <div class="notif-time">28 mins ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fast Action: Export CSV -->
+          <button class="btn-secondary" style="padding: 7px 12px; font-size: 12px; display: flex; align-items: center; gap: 6px;" onclick="exportHotspotsCSV()">
+            <i class="ph ph-download-simple"></i>
+            <span>CSV</span>
+          </button>
+
+          <!-- Fast Action: Shift PDF Handover -->
+          <button class="btn-primary" style="padding: 7px 12px; font-size: 12px; display: flex; align-items: center; gap: 6px;" onclick="printShiftReport()">
+            <i class="ph ph-printer"></i>
+            <span>Briefing</span>
+          </button>
+
+          <!-- User Profile Badge with Dropdown Popover -->
+          <div style="position: relative;">
+            <div class="user-profile-badge" id="userProfileBadge" onclick="togglePopover('profilePopover')" title="Officer Account & MFA Security">
+              <div class="avatar-circle" id="userAvatarText">KV</div>
+              <div class="profile-name" id="userProfileName">Insp. K. Varma</div>
+              <i class="ph ph-caret-down" style="font-size: 12px; color: var(--text-muted);"></i>
+            </div>
+            <div class="popover-menu" id="profilePopover" style="width: 250px;">
+              <div style="padding: 10px 14px; border-bottom: 1px solid var(--border-light); margin-bottom: 4px; background: #F8FAFC;">
+                <div style="font-weight: 700; color: var(--text-primary); font-size: 13px;" id="menuOfficerName">Insp. K. Varma</div>
+                <div style="font-size: 11px; color: var(--text-muted);" id="menuBadgeDetails">Badge: B-104 • Division: Central</div>
+                <div style="margin-top: 6px;" id="menuRoleBadge">
+                  <span class="badge" style="background:#DBEAFE; color:#1E40AF; font-size:10px; font-weight:700;">Division Chief</span>
+                </div>
+              </div>
+              <div class="popover-item" onclick="switchRole('CommandHQ')"><i class="ph ph-shield"></i> Switch: Command HQ (Global)</div>
+              <div class="popover-item" onclick="switchRole('DivisionChief')"><i class="ph ph-police-car"></i> Switch: Division Chief</div>
+              <div class="popover-item" onclick="switchRole('FieldPatrol')"><i class="ph ph-device-tablet"></i> Switch: Field Patrol Tablet</div>
+              <div class="popover-item" onclick="switchTab('settings')"><i class="ph ph-gear"></i> System Preferences</div>
+              <div class="popover-item" onclick="switchTab('reports')"><i class="ph ph-file-text"></i> Shift Briefing Log</div>
+              <div style="height: 1px; background: #E2E8F0; margin: 4px 0;"></div>
+              <div class="popover-item" style="color: #DC2626; font-weight: 600;" onclick="logoutOfficer()"><i class="ph ph-sign-out"></i> Sign Out & Lock Terminal</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- SCROLLABLE DASHBOARD CONTENT -->
+      <main class="dashboard-content" id="dashboardMain">
+
+        <!-- Precinct Jurisdictional Watermark Banner (MOB-7, MOB-34) -->
+        <div class="precinct-watermark-banner hidden" id="precinctWatermarkBanner">
+          <div class="precinct-badge-indicator">
+            <i class="ph-fill ph-shield-warning" style="font-size: 16px; color: #D97706;"></i>
+            <span id="precinctBannerText">PRECINCT CENTRAL SCOPED — OUT-OF-PRECINCT ACCESS RESTRICTED</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 11px; font-weight: 500; color: #78350F;" id="precinctBannerOfficer">Assigned: Insp. K. Varma (B-104)</span>
+            <button onclick="switchRole('CommandHQ')" style="background:#FDE68A; border:1px solid #D97706; color:#78350F; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:3px; cursor:pointer;">HQ Override</button>
+          </div>
+        </div>
+
+        <!-- ======================================================================
+             ROW 1: KPI METRICS BAR (5 Cards)
+             ====================================================================== -->
+        <section class="kpi-row">
+          <!-- Card 1: Total Congestion Hotspots -->
+          <div class="card kpi-card" style="cursor: pointer;" onclick="resetAllFilters()" title="Click to show all hotspots">
+            <div class="kpi-top">
+              <div class="kpi-icon-wrap kpi-icon-blue">
+                <i class="ph-fill ph-car"></i>
+              </div>
+              <div class="kpi-label">Total Congestion Hotspots</div>
+            </div>
+            <div>
+              <div class="kpi-val-row">
+                <span class="kpi-value" id="kpiTotalHotspots">18</span>
+              </div>
+              <div class="kpi-trend">
+                <span class="trend-green">↓ 12%</span> vs. previous week
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: High Severity Locations -->
+          <div class="card kpi-card" style="cursor: pointer;" onclick="filterBySeverityOrTag('High')" title="Click to isolate high severity choke points">
+            <div class="kpi-top">
+              <div class="kpi-icon-wrap kpi-icon-red">
+                <i class="ph-fill ph-warning-octagon"></i>
+              </div>
+              <div class="kpi-label">High Severity Locations</div>
+            </div>
+            <div>
+              <div class="kpi-val-row">
+                <span class="kpi-value" id="kpiHighSeverity">6</span>
+              </div>
+              <div class="kpi-trend">
+                <span class="trend-green">↓ 25%</span> vs. previous week
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Peak Traffic Hour -->
+          <div class="card kpi-card" style="cursor: pointer;" onclick="highlightPeakHour()" title="Click to highlight peak window on chart">
+            <div class="kpi-top">
+              <div class="kpi-icon-wrap kpi-icon-blue">
+                <i class="ph-fill ph-clock"></i>
+              </div>
+              <div class="kpi-label">Peak Traffic Hour</div>
+            </div>
+            <div>
+              <div class="kpi-val-row">
+                <span class="kpi-value" style="font-size: 18px;" id="kpiPeakHour">8:00 – 10:00 AM</span>
+              </div>
+              <div class="kpi-trend">
+                <span id="kpiPeakSubtext">(Weekdays)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Avg. Congestion Score -->
+          <div class="card kpi-card" style="cursor: pointer;" onclick="openExplainabilityModal()" title="Click to inspect city score calculation">
+            <div class="kpi-top">
+              <div class="kpi-icon-wrap kpi-icon-green">
+                <i class="ph-fill ph-chart-line-up"></i>
+              </div>
+              <div class="kpi-label">Avg. Congestion Score</div>
+            </div>
+            <div>
+              <div class="kpi-val-row">
+                <span class="kpi-value" id="kpiAvgScore">72</span>
+                <span class="kpi-subval">/ 100</span>
+              </div>
+              <div class="kpi-trend">
+                <span class="trend-green">↑ 8%</span> vs. previous week
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5: Severity Legend -->
+          <div class="card legend-card">
+            <div class="card-title" style="font-size: 13.5px;">Severity Legend</div>
+            <div class="legend-list">
+              <div class="legend-item" style="cursor: pointer;" onclick="filterBySeverityOrTag('High')" title="Filter High">
+                <div class="legend-left">
+                  <span class="legend-dot dot-high"></span>
+                  <span style="font-weight: 500;">High</span>
+                </div>
+                <span class="legend-score-range">70 – 100</span>
+              </div>
+              <div class="legend-item" style="cursor: pointer;" onclick="filterBySeverityOrTag('Medium')" title="Filter Medium">
+                <div class="legend-left">
+                  <span class="legend-dot dot-med"></span>
+                  <span style="font-weight: 500;">Medium</span>
+                </div>
+                <span class="legend-score-range">40 – 69</span>
+              </div>
+              <div class="legend-item" style="cursor: pointer;" onclick="filterBySeverityOrTag('Low')" title="Filter Low">
+                <div class="legend-left">
+                  <span class="legend-dot dot-low"></span>
+                  <span style="font-weight: 500;">Low</span>
+                </div>
+                <span class="legend-score-range">0 – 39</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================================
+             ROW 2: OPERATIONAL ANALYTICS (Map, Top 5, Peak Hour)
+             ====================================================================== -->
+        <section class="row-analytics">
+          <!-- Col 1: Traffic Hotspot Map with Fullscreen & Real Road Congestion Corridors -->
+          <div class="card map-card" id="mapCardContainer">
+            <div class="card-header">
+              <div class="card-title" style="display: flex; align-items: center; gap: 8px;">
+                <span>Traffic Hotspot Map</span>
+                <span class="badge badge-high" style="font-size: 10px; padding: 2px 6px;">Live Congestion</span>
+              </div>
+              <div class="card-header-actions">
+                <button class="header-icon-btn" style="width: 28px; height: 28px;" title="Reset Map View" onclick="resetMapView()">
+                  <i class="ph ph-arrows-clockwise"></i>
+                </button>
+                <button class="header-icon-btn" id="btnRoadFlowToggle" style="width: 28px; height: 28px; background: var(--primary-blue-light); color: var(--primary-blue);" title="Toggle Live Road Congestion Flow" onclick="toggleRoadFlowLayer()">
+                  <i class="ph ph-git-commit"></i>
+                </button>
+                <button class="header-icon-btn active" id="btnTacticalUnitsToggle" style="width: 28px; height: 28px; background: #DBEAFE; color: #1E40AF;" title="Toggle Simulated Patrol & Emergency Units" onclick="toggleTacticalUnitsLayer()">
+                  <i class="ph-fill ph-police-car"></i>
+                </button>
+                <button class="header-icon-btn" id="btnHeatmapToggle" style="width: 28px; height: 28px;" title="Toggle Radial Heatmap Layer" onclick="toggleHeatmapLayer()">
+                  <i class="ph ph-stack"></i>
+                </button>
+                <button class="header-icon-btn" style="width: 28px; height: 28px;" title="Full Screen Interactive Map Mode (Esc to Exit)" onclick="toggleMapFullscreen()">
+                  <i class="ph ph-corners-out" id="mapFullscreenIcon"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Floating Fullscreen Top HUD -->
+            <div class="fs-top-hud">
+              <div class="fs-hud-group">
+                <button class="fs-btn-exit" onclick="toggleMapFullscreen()">
+                  <i class="ph ph-corners-in"></i> Exit Full Screen (Esc)
+                </button>
+                <div class="fs-hud-card">
+                  <div class="fs-hud-title">
+                    <i class="ph-fill ph-map-pin" style="color: var(--primary-blue);"></i> MobiliiQ GIS Command
+                  </div>
+                  <span class="mode-indicator-pill connected">
+                    <span class="mode-dot-pulse"></span> Live Telemetry (Simulated)
+                  </span>
+                </div>
+              </div>
+
+              <div class="fs-hud-group">
+                <!-- Layer Pills inside Fullscreen -->
+                <div class="fs-hud-card" style="padding: 4px 8px; gap: 6px;">
+                  <button class="page-btn active" id="fsBtnCorridors" onclick="toggleRoadFlowLayer()" style="font-size: 11px;">Corridors</button>
+                  <button class="page-btn active" id="fsBtnPatrols" onclick="toggleTacticalUnitsLayer()" style="font-size: 11px;">Patrol Units</button>
+                  <button class="page-btn" id="fsBtnHeatmap" onclick="toggleHeatmapLayer()" style="font-size: 11px;">Heatmap</button>
+                  <button class="page-btn" id="fsBtnBeacons" onclick="toggleBeaconMarkers()" style="font-size: 11px;">Beacons</button>
+                </div>
+                <div class="fs-hud-card">
+                  <span style="font-size: 12px; color: var(--text-muted);">City Gridlock Index:</span>
+                  <strong style="color: #DC2626; font-size: 13px;">78% Peak Rush</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating Fullscreen Bottom 24-Hour Scrubber HUD -->
+            <div class="fs-bottom-scrubber">
+              <button class="scrubber-play-btn" id="fsScrubberPlayBtn" onclick="toggleScrubberPlayback()" title="Play 24-hr Simulation">
+                <i class="ph-fill ph-play" id="fsPlayIcon"></i>
+              </button>
+              <input type="range" class="scrubber-slider" id="fsTimeSlider" min="0" max="95" value="34" oninput="handleScrubberInput(this.value)">
+              <div class="scrubber-time-badge" id="fsScrubberTimeText">08:30 AM</div>
+              <button class="scrubber-speed-btn" id="fsSpeedBtn" onclick="cycleScrubberSpeed()">1x Speed</button>
+            </div>
+
+            <!-- Floating Fullscreen Inspector Drawer -->
+            <div class="fs-inspector-drawer" id="fsInspectorDrawer">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);" id="fsInspectTitle">MG Road Arterial</div>
+                <span class="badge badge-high" id="fsInspectBadge">Gridlock</span>
+              </div>
+              <div style="font-size: 11.5px; color: var(--text-secondary);" id="fsInspectSub">
+                Speed: <strong style="color: #DC2626;">11 km/h</strong> (Normal: 45 km/h) • Delay: <strong>+19m</strong>
+              </div>
+              <div class="progress-track" style="margin: 2px 0;"><div class="progress-fill fill-blue" id="fsInspectFill" style="width: 88%;"></div></div>
+              <div style="font-size: 11px; color: var(--text-muted);" id="fsInspectDesc">
+                Intermodal commuter surge with outbound bus merge conflict on flyover.
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 4px;">
+                <button class="btn-primary" style="flex: 1; padding: 6px; font-size: 11px;" onclick="dispatchPoliceUnit()">Dispatch Patrol</button>
+                <button class="btn-secondary" style="flex: 1; padding: 6px; font-size: 11px;" onclick="triggerSignalOptimization()">Pre-empt Signal</button>
+              </div>
+            </div>
+
+            <!-- Leaflet Map Container -->
+            <div class="map-container" id="leafletMap">
+              <!-- Live Traffic Legend Overlay (Requirement 3: Uniform 4-tier severity) -->
+              <div class="map-traffic-legend">
+                <span style="font-weight: 700; font-size: 10.5px; color: var(--text-primary);">Road Flow:</span>
+                <div class="map-traffic-legend-item">
+                  <div class="legend-bar-indicator" style="background-color: #10B981;"></div>
+                  <span>Free Flow (>40)</span>
+                </div>
+                <div class="map-traffic-legend-item">
+                  <div class="legend-bar-indicator" style="background-color: #F59E0B;"></div>
+                  <span>Moderate (25–40)</span>
+                </div>
+                <div class="map-traffic-legend-item">
+                  <div class="legend-bar-indicator" style="background-color: #EA580C;"></div>
+                  <span>Heavy (15–25)</span>
+                </div>
+                <div class="map-traffic-legend-item">
+                  <div class="legend-bar-indicator" style="background-color: #DC2626;"></div>
+                  <span>Critical (<15)</span>
+                </div>
+                <div style="width: 1px; height: 12px; background: #CBD5E1; margin: 0 4px;"></div>
+                <div class="map-traffic-legend-item" style="color: #1E40AF; font-weight: 600;">
+                  <i class="ph-fill ph-police-car"></i>
+                  <span>Simulated Patrols (8)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 2: Top 5 Hotspots Table -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Top 5 Hotspots</div>
+              <a class="view-all-link" onclick="scrollToFullTable()">View all →</a>
+            </div>
+            <table class="table-clean" id="top5Table">
+              <thead>
+                <tr>
+                  <th class="col-num">#</th>
+                  <th>Location</th>
+                  <th>Severity</th>
+                  <th style="text-align: right;">Score</th>
+                </tr>
+              </thead>
+              <tbody id="top5TableBody">
+                <!-- Dynamically populated in app.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Col 3: Peak Hour Analysis Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Peak Hour Analysis</div>
+              <div class="card-header-actions">
+                <select class="dropdown-link" onchange="updatePeakChart(this.value)">
+                  <option value="7d">Last 7 days</option>
+                  <option value="30d">Last 30 days</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-line" style="cursor: pointer;" onclick="toggleChartLine('weekday')">
+                <span class="line-indicator line-weekday"></span>
+                <span>Weekday</span>
+              </div>
+              <div class="legend-line" style="cursor: pointer;" onclick="toggleChartLine('weekend')">
+                <span class="line-indicator line-weekend"></span>
+                <span>Weekend</span>
+              </div>
+            </div>
+            <!-- Smooth dual curve SVG chart with interactive nodes -->
+            <svg class="peak-chart-svg" id="peakChartSvg" viewBox="0 0 360 190" preserveAspectRatio="none">
+              <!-- Grid lines -->
+              <line x1="35" y1="20" x2="350" y2="20" stroke="#F1F5F9" stroke-width="1" />
+              <line x1="35" y1="60" x2="350" y2="60" stroke="#F1F5F9" stroke-width="1" />
+              <line x1="35" y1="100" x2="350" y2="100" stroke="#F1F5F9" stroke-width="1" />
+              <line x1="35" y1="140" x2="350" y2="140" stroke="#F1F5F9" stroke-width="1" />
+              <!-- Y-axis labels -->
+              <text x="28" y="24" fill="#94A3B8" font-size="10" text-anchor="end">200</text>
+              <text x="28" y="64" fill="#94A3B8" font-size="10" text-anchor="end">150</text>
+              <text x="28" y="104" fill="#94A3B8" font-size="10" text-anchor="end">100</text>
+              <text x="28" y="144" fill="#94A3B8" font-size="10" text-anchor="end">50</text>
+              <text x="28" y="165" fill="#94A3B8" font-size="10" text-anchor="end">0</text>
+              <!-- Weekday Curve (Blue #2563EB) -->
+              <path id="curveWeekday" d="M 45 155 Q 85 160, 110 135 T 160 55 T 210 85 T 260 75 T 310 40 T 345 90" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Weekend Curve (Purple #8B5CF6) -->
+              <path id="curveWeekend" d="M 45 162 Q 85 165, 110 148 T 160 95 T 210 110 T 260 105 T 310 70 T 345 115" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" />
+              <!-- Interactive Hover Points -->
+              <circle cx="160" cy="55" r="4.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2" style="cursor:pointer;" onmouseenter="showTooltip(event, '8:00 AM Weekday: 146 vehicles/min (Morning Peak)')" onmouseleave="hideTooltip()" />
+              <circle cx="310" cy="40" r="4.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2" style="cursor:pointer;" onmouseenter="showTooltip(event, '8:00 PM Weekday: 158 vehicles/min (Evening Peak)')" onmouseleave="hideTooltip()" />
+              <circle cx="160" cy="95" r="4.5" fill="#8B5CF6" stroke="#FFFFFF" stroke-width="2" style="cursor:pointer;" onmouseenter="showTooltip(event, '8:00 AM Weekend: 95 vehicles/min')" onmouseleave="hideTooltip()" />
+              <circle cx="310" cy="70" r="4.5" fill="#8B5CF6" stroke="#FFFFFF" stroke-width="2" style="cursor:pointer;" onmouseenter="showTooltip(event, '8:00 PM Weekend: 122 vehicles/min (Leisure Surge)')" onmouseleave="hideTooltip()" />
+              <!-- X-axis Labels -->
+              <text x="45" y="180" fill="#94A3B8" font-size="9.5" text-anchor="middle">12 AM</text>
+              <text x="105" y="180" fill="#94A3B8" font-size="9.5" text-anchor="middle">4 AM</text>
+              <text x="165" y="180" fill="#94A3B8" font-size="9.5" text-anchor="middle">8 AM</text>
+              <text x="225" y="180" fill="#94A3B8" font-size="9.5" text-anchor="middle">12 PM</text>
+              <text x="285" y="180" fill="#94A3B8" font-size="9.5" text-anchor="middle">4 PM</text>
+              <text x="335" y="180" fill="#94A3B8" font-size="9.5" text-anchor="middle">8 PM</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- ======================================================================
+             ROW 3: DEEP DIAGNOSTIC GRID (Heatmap, Recurring, Location Details)
+             ====================================================================== -->
+        <section class="row-diagnostics">
+          <!-- Col 1: Traffic Heatmap -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Traffic Heatmap</div>
+              <div class="card-header-actions">
+                <select class="dropdown-link" onchange="updateHeatmapScope(this.value)">
+                  <option value="week">This Week</option>
+                  <option value="month">This Month</option>
+                </select>
+              </div>
+            </div>
+            <div class="heatmap-wrapper">
+              <table class="heatmap-table" id="heatmapMatrixTable">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>12 AM</th>
+                    <th>4 AM</th>
+                    <th>8 AM</th>
+                    <th>12 PM</th>
+                    <th>4 PM</th>
+                    <th>8 PM</th>
+                  </tr>
+                </thead>
+                <tbody id="heatmapMatrixBody">
+                  <!-- Populated with real hover tooltips in app.js -->
+                </tbody>
+              </table>
+
+              <!-- Vertical Gradient Legend Strip -->
+              <div class="heatmap-legend-bar">
+                <span class="heatmap-legend-label">High</span>
+                <div class="heatmap-gradient-strip"></div>
+                <span class="heatmap-legend-label">Low</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 2: Recurring Hotspots List -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recurring Hotspots</div>
+              <div class="card-header-actions">
+                <select class="dropdown-link" onchange="filterRecurringWindow(this.value)">
+                  <option value="7d">Last 7 days</option>
+                  <option value="30d">Last 30 days</option>
+                </select>
+              </div>
+            </div>
+            <div class="recurring-list" id="recurringHotspotsList">
+              <!-- Dynamically populated from junctions -->
+            </div>
+          </div>
+
+          <!-- Col 3: Location Details Card -->
+          <div class="card" id="locationDetailsCard">
+            <div class="location-card-header" onclick="cyclePreviousLocation()" title="Click to view previous junction">
+              <i class="ph ph-arrow-left"></i>
+              <span>Location Details</span>
+            </div>
+            <div class="location-title-row">
+              <div class="location-main-title" id="locCardName">MG Road Junction</div>
+              <span class="badge badge-high" id="locCardSeverityBadge">
+                <span class="badge-dot-small"></span> High Severity
+              </span>
+            </div>
+            <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">
+              Score: <span id="locCardScore">88</span> / 100
+            </div>
+
+            <!-- Intersection Photo -->
+            <div class="location-img-wrap">
+              <img id="locCardImg" src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&auto=format&fit=crop&q=80" alt="Intersection">
+            </div>
+
+            <!-- 3 Stat Blocks -->
+            <div class="location-stats-grid">
+              <div class="stat-box" title="Historical peak volume window">
+                <div class="stat-box-label"><i class="ph ph-clock"></i> Peak Hour</div>
+                <div class="stat-box-val" id="locCardPeakHour">8:00 – 10:00 AM</div>
+              </div>
+              <div class="stat-box" title="Chronic days per week">
+                <div class="stat-box-label"><i class="ph ph-calendar-check"></i> Frequency</div>
+                <div class="stat-box-val" id="locCardFreq">6/7 days</div>
+              </div>
+              <div class="stat-box" title="Deterioration rate vs baseline">
+                <div class="stat-box-label"><i class="ph ph-trend-up"></i> Trend</div>
+                <div class="stat-box-val" id="locCardTrend" style="color: #DC2626;">Worsening</div>
+              </div>
+            </div>
+
+            <!-- Last 7 Days Congestion Trend Sparkline -->
+            <div class="trend-sparkline-title-row">
+              <span class="trend-sparkline-title">Last 7 Days Congestion Trend</span>
+              <a class="view-all-link" onclick="openExplainabilityModal()">View details →</a>
+            </div>
+            <svg class="trend-sparkline-svg" id="locTrendSvg" viewBox="0 0 280 40">
+              <path id="locSparklinePath" d="M 10 32 L 50 28 L 90 22 L 130 18 L 170 20 L 210 14 L 260 10" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" />
+              <circle cx="10" cy="32" r="3" fill="#DC2626" />
+              <circle cx="50" cy="28" r="3" fill="#DC2626" />
+              <circle cx="90" cy="22" r="3" fill="#DC2626" />
+              <circle cx="130" cy="18" r="3" fill="#DC2626" />
+              <circle cx="170" cy="20" r="3" fill="#DC2626" />
+              <circle cx="210" cy="14" r="3" fill="#DC2626" />
+              <circle cx="260" cy="10" r="3" fill="#DC2626" />
+            </svg>
+
+            <!-- Active Dispatched Unit Status & Speed Details (Requirement 8) -->
+            <div style="margin-top: 10px; padding: 8px 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 11.5px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                <span style="color: var(--text-muted);">Current Speed:</span>
+                <strong id="locCardLiveSpeed" style="color: #DC2626;">12 km/h (Normal: 45)</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                <span style="color: var(--text-muted);">PIS Attribution:</span>
+                <strong id="locCardPIS" style="color: var(--primary-blue);">88.0 pts (Rank #1)</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Assigned Unit:</span>
+                <span id="locCardAssignedUnit" style="font-weight: 600; color: #059669;">PATROL-CENTRAL-01 (On-Scene)</span>
+              </div>
+            </div>
+
+            <!-- Nearest-Unit Simulated Dispatch Button (Requirement 4 & Smart Action Queue) -->
+            <button class="btn-primary" id="btnDeployFromLocCard" style="width: 100%; margin-top: 10px; padding: 8px 12px; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 6px;" onclick="dispatchNearestToSelectedJunction()">
+              <i class="ph-fill ph-siren"></i>
+              <span>Deploy Nearest Patrol (Simulated)</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ======================================================================
+             ROW 4: SHOWCASE COMPONENT LIBRARY (5 Columns)
+             ====================================================================== -->
+        <section class="row-components">
+          <!-- Col 1: Filters -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 10px;">Filters</div>
+            <div class="filter-form-group">
+              <div>
+                <label style="font-size: 11px; color: var(--text-muted); font-weight: 500;">Date Range</label>
+                <div class="filter-input-wrap" onclick="togglePopover('datePopover')">
+                  <i class="ph ph-calendar-blank"></i>
+                  <span id="filterFormDateLabel">Apr 21, 2025 – Apr 27, 2025</span>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                  <label style="font-size: 11px; color: var(--text-muted); font-weight: 500;">Location</label>
+                  <select id="filterFormAreaSelect" class="filter-input-wrap" style="width: 100%; outline: none;" onchange="filterByArea(this.value)">
+                    <option value="ALL">All Areas</option>
+                    <option value="Central">Central</option>
+                    <option value="South">South</option>
+                    <option value="North">North</option>
+                    <option value="West">West</option>
+                    <option value="East">East</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size: 11px; color: var(--text-muted); font-weight: 500;">Time Range</label>
+                  <select id="filterTimeRangeSelect" class="filter-input-wrap" style="width: 100%; outline: none;" onchange="filterByTimeRange(this.value)">
+                    <option value="all">All Day</option>
+                    <option value="morning">Morning (7-11 AM)</option>
+                    <option value="evening">Evening (5-9 PM)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-group-toggle">
+                <button class="toggle-btn active" id="btnToggleWeekday" onclick="setDayFilter('Weekday')">Weekday</button>
+                <button class="toggle-btn" id="btnToggleWeekend" onclick="setDayFilter('Weekend')">Weekend</button>
+              </div>
+              <button class="btn-reset" onclick="resetAllFilters()">
+                <i class="ph ph-arrows-clockwise"></i> Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Col 2: Buttons -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 12px;">Buttons</div>
+            <div class="buttons-stack">
+              <button class="btn-primary" onclick="triggerSignalOptimization()" title="Deploy dynamic timing cycles">Primary Button</button>
+              <button class="btn-secondary" onclick="exportRawTelemetryJSON()" title="Download raw JSON telemetry">Secondary Button</button>
+              <button class="btn-danger" onclick="openEmergencyModal()" title="Broadcast city-wide congestion alert">Danger Button</button>
+              <button class="btn-text" onclick="openCorridorAnalytics()">Text Button →</button>
+            </div>
+          </div>
+
+          <!-- Col 3: Badges & Tags -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 12px;">Badges & Tags</div>
+            <div class="badges-stack">
+              <span class="badge badge-high badge-clickable" onclick="filterBySeverityOrTag('High')"><span class="badge-dot-small"></span> High Severity</span>
+              <span class="badge badge-med badge-clickable" onclick="filterBySeverityOrTag('Medium')"><span class="badge-dot-small"></span> Medium Severity</span>
+              <span class="badge badge-low badge-clickable" onclick="filterBySeverityOrTag('Low')"><span class="badge-dot-small"></span> Low Severity</span>
+              <span class="badge badge-recurring badge-clickable" onclick="filterBySeverityOrTag('Recurring')"><i class="ph ph-repeat" style="font-size: 10px;"></i> Recurring</span>
+              <span class="badge badge-worsening badge-clickable" onclick="filterBySeverityOrTag('Worsening')"><i class="ph ph-trend-up" style="font-size: 10px;"></i> Worsening</span>
+              <span class="badge badge-improving badge-clickable" onclick="filterBySeverityOrTag('Improving')"><i class="ph ph-trend-down" style="font-size: 10px;"></i> Improving</span>
+              <span class="badge badge-simulated badge-clickable" onclick="toggleTelemetryStreamMode()"><i class="ph ph-database" style="font-size: 10px;"></i> Simulated Data</span>
+            </div>
+          </div>
+
+          <!-- Col 4: Cards -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 10px;">Cards</div>
+            <div class="hotspot-summary-card" id="showcaseHotspotCard">
+              <div class="hotspot-summary-card-top">
+                <i class="ph-fill ph-warning-octagon"></i>
+                <div class="hotspot-summary-card-name" id="cardShowcaseName">MG Road Junction</div>
+              </div>
+              <div class="hotspot-summary-meta">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span>Score: <strong id="cardShowcaseScore">88 / 100</strong></span>
+                  <span class="badge badge-high" id="cardShowcaseBadge" style="font-size: 10px; padding: 2px 6px;">High</span>
+                </div>
+                <div>Peak Hours: <strong id="cardShowcasePeak">8:00 – 10:00 AM</strong></div>
+                <div>Frequency: <strong id="cardShowcaseFreq">6/7 days</strong></div>
+              </div>
+              <a class="view-all-link" onclick="openExplainabilityModal()">View details →</a>
+            </div>
+          </div>
+
+          <!-- Col 5: Chart Components -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 8px;">Chart Components</div>
+            <svg class="bar-chart-svg" viewBox="0 0 240 120">
+              <!-- Y axis lines -->
+              <line x1="25" y1="20" x2="230" y2="20" stroke="#F1F5F9" />
+              <line x1="25" y1="50" x2="230" y2="50" stroke="#F1F5F9" />
+              <line x1="25" y1="80" x2="230" y2="80" stroke="#F1F5F9" />
+              <text x="20" y="24" fill="#94A3B8" font-size="8.5" text-anchor="end">150</text>
+              <text x="20" y="54" fill="#94A3B8" font-size="8.5" text-anchor="end">100</text>
+              <text x="20" y="84" fill="#94A3B8" font-size="8.5" text-anchor="end">50</text>
+              <text x="20" y="105" fill="#94A3B8" font-size="8.5" text-anchor="end">0</text>
+              <!-- 7 Bars (Royal Blue #2563EB) with tooltips -->
+              <rect x="36" y="60" width="14" height="42" fill="#2563EB" rx="2" style="cursor:pointer;" onmouseenter="showTooltip(event, 'Monday: 80 avg volume')" onmouseleave="hideTooltip()" onclick="filterByDayOfWeek('Mon')" />
+              <rect x="64" y="42" width="14" height="60" fill="#2563EB" rx="2" style="cursor:pointer;" onmouseenter="showTooltip(event, 'Tuesday: 110 avg volume')" onmouseleave="hideTooltip()" onclick="filterByDayOfWeek('Tue')" />
+              <rect x="92" y="38" width="14" height="64" fill="#2563EB" rx="2" style="cursor:pointer;" onmouseenter="showTooltip(event, 'Wednesday: 118 avg volume')" onmouseleave="hideTooltip()" onclick="filterByDayOfWeek('Wed')" />
+              <rect x="120" y="32" width="14" height="70" fill="#2563EB" rx="2" style="cursor:pointer;" onmouseenter="showTooltip(event, 'Thursday: 130 avg volume')" onmouseleave="hideTooltip()" onclick="filterByDayOfWeek('Thu')" />
+              <rect x="148" y="25" width="14" height="77" fill="#2563EB" rx="2" style="cursor:pointer;" onmouseenter="showTooltip(event, 'Friday: 145 Peak Volume (Max Delay)')" onmouseleave="hideTooltip()" onclick="filterByDayOfWeek('Fri')" />
+              <rect x="176" y="52" width="14" height="50" fill="#2563EB" rx="2" style="cursor:pointer;" onmouseenter="showTooltip(event, 'Saturday: 95 avg volume')" onmouseleave="hideTooltip()" onclick="filterByDayOfWeek('Sat')" />
+              <rect x="204" y="68" width="14" height="34" fill="#2563EB" rx="2" style="cursor:pointer;" onmouseenter="showTooltip(event, 'Sunday: 68 avg volume')" onmouseleave="hideTooltip()" onclick="filterByDayOfWeek('Sun')" />
+              <!-- X labels -->
+              <text x="43" y="115" fill="#94A3B8" font-size="8" text-anchor="middle">Mon</text>
+              <text x="71" y="115" fill="#94A3B8" font-size="8" text-anchor="middle">Tue</text>
+              <text x="99" y="115" fill="#94A3B8" font-size="8" text-anchor="middle">Wed</text>
+              <text x="127" y="115" fill="#94A3B8" font-size="8" text-anchor="middle">Thu</text>
+              <text x="155" y="115" fill="#94A3B8" font-size="8" text-anchor="middle">Fri</text>
+              <text x="183" y="115" fill="#94A3B8" font-size="8" text-anchor="middle">Sat</text>
+              <text x="211" y="115" fill="#94A3B8" font-size="8" text-anchor="middle">Sun</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- ======================================================================
+             ROW 5: MASTER TABLE & OPERATIONAL GOVERNANCE (4 Columns)
+             ====================================================================== -->
+        <section class="row-governance">
+          <!-- Col 1: Table with Sorting & Pagination -->
+          <div class="card" id="fullHotspotTableContainer">
+            <div class="card-header">
+              <div class="card-title">Table</div>
+              <div class="card-header-actions">
+                <button class="header-btn-selector" style="padding: 4px 8px; font-size: 11.5px;" onclick="exportHotspotsCSV()">
+                  <i class="ph ph-file-csv"></i> Export
+                </button>
+              </div>
+            </div>
+            <table class="table-clean" id="masterTable">
+              <thead>
+                <tr>
+                  <th class="col-num th-sortable" onclick="sortMasterTable('num')"># <i class="ph ph-arrows-down-up"></i></th>
+                  <th class="th-sortable" onclick="sortMasterTable('name')">Location <i class="ph ph-arrows-down-up"></i></th>
+                  <th class="th-sortable" onclick="sortMasterTable('severity')">Severity <i class="ph ph-arrows-down-up"></i></th>
+                  <th class="th-sortable" onclick="sortMasterTable('score')">Score <i class="ph ph-arrows-down-up"></i></th>
+                  <th>Peak Hour</th>
+                  <th class="th-sortable" onclick="sortMasterTable('freq')">Frequency <i class="ph ph-arrows-down-up"></i></th>
+                  <th class="th-sortable" style="text-align: center;" onclick="sortMasterTable('trend')">Trend <i class="ph ph-arrows-down-up"></i></th>
+                </tr>
+              </thead>
+              <tbody id="masterTableBody">
+                <!-- Dynamically populated in app.js -->
+              </tbody>
+            </table>
+
+            <!-- Real Pagination Controls -->
+            <div class="table-pagination-row">
+              <span id="paginationInfo">Showing 1 to 5 of 18 entries</span>
+              <div class="pagination-btn-group">
+                <button class="page-btn" id="btnPrevPage" onclick="prevPage()">Previous</button>
+                <span id="pageIndicator" style="font-weight: 600; padding: 0 4px;">Page 1</span>
+                <button class="page-btn" id="btnNextPage" onclick="nextPage()">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 2: Progress / Status -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 12px;">Progress / Status</div>
+            <div class="progress-list">
+              <div style="cursor: pointer;" onmouseenter="showTooltip(event, '3,480 packets ingested per minute across 18 nodes')" onmouseleave="hideTooltip()">
+                <div class="progress-item-label">
+                  <span>Data Collection</span>
+                  <strong>85%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-blue" style="width: 85%;"></div>
+                </div>
+              </div>
+              <div style="cursor: pointer;" onmouseenter="showTooltip(event, 'Average ML algorithm compute latency: 12ms')" onmouseleave="hideTooltip()">
+                <div class="progress-item-label">
+                  <span>Analysis</span>
+                  <strong>70%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-purple" style="width: 70%;"></div>
+                </div>
+              </div>
+              <div style="cursor: pointer;" onmouseenter="showTooltip(event, 'Real-time Canvas & SVG render pipeline: 60 FPS')" onmouseleave="hideTooltip()">
+                <div class="progress-item-label">
+                  <span>Visualization</span>
+                  <strong>90%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-green" style="width: 90%;"></div>
+                </div>
+              </div>
+              <div style="cursor: pointer;" onmouseenter="showTooltip(event, '11 field intersection controllers synchronized')" onmouseleave="hideTooltip()">
+                <div class="progress-item-label">
+                  <span>Deployment</span>
+                  <strong>60%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-orange" style="width: 60%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 3: Metric Summary (Donut Chart) -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 8px;">Metric Summary</div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 100 100">
+                <!-- High (33%): dasharray 66 134, stroke #DC2626 -->
+                <circle cx="50" cy="50" r="32" fill="none" stroke="#DC2626" stroke-width="12" stroke-dasharray="66 134" stroke-dashoffset="0" style="cursor:pointer;" onclick="filterBySeverityOrTag('High')" onmouseenter="showTooltip(event, 'High: 6 Hotspots (33%)')" onmouseleave="hideTooltip()" />
+                <!-- Medium (44%): dasharray 88 112, stroke #D97706 -->
+                <circle cx="50" cy="50" r="32" fill="none" stroke="#D97706" stroke-width="12" stroke-dasharray="88 112" stroke-dashoffset="-66" style="cursor:pointer;" onclick="filterBySeverityOrTag('Medium')" onmouseenter="showTooltip(event, 'Medium: 8 Hotspots (44%)')" onmouseleave="hideTooltip()" />
+                <!-- Low (22%): dasharray 46 154, stroke #16A34A -->
+                <circle cx="50" cy="50" r="32" fill="none" stroke="#16A34A" stroke-width="12" stroke-dasharray="46 154" stroke-dashoffset="-154" style="cursor:pointer;" onclick="filterBySeverityOrTag('Low')" onmouseenter="showTooltip(event, 'Low: 4 Hotspots (22%)')" onmouseleave="hideTooltip()" />
+                <!-- Center Text -->
+                <text x="50" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">18</text>
+                <text x="50" y="60" text-anchor="middle" font-size="7.5" fill="#64748B">Total Hotspots</text>
+              </svg>
+
+              <div class="donut-legend">
+                <div class="donut-legend-item" style="cursor:pointer;" onclick="filterBySeverityOrTag('High')">
+                  <span class="legend-dot dot-high"></span>
+                  <span>High <strong>6 (33%)</strong></span>
+                </div>
+                <div class="donut-legend-item" style="cursor:pointer;" onclick="filterBySeverityOrTag('Medium')">
+                  <span class="legend-dot dot-med"></span>
+                  <span>Medium <strong>8 (44%)</strong></span>
+                </div>
+                <div class="donut-legend-item" style="cursor:pointer;" onclick="filterBySeverityOrTag('Low')">
+                  <span class="legend-dot dot-low"></span>
+                  <span>Low <strong>4 (22%)</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 4: Tooltip / Info -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 12px;">Tooltip / Info</div>
+            <div class="info-alert-box">
+              <i class="ph-fill ph-info"></i>
+              <span>The congestion score is calculated based on severity, recurrence, and historical trend.</span>
+            </div>
+            <div class="controls-row">
+              <div class="toggle-switch-wrap">
+                <span>Switch</span>
+                <div class="toggle-switch" id="infoToggleSwitch" onclick="toggleTelemetryStreamMode()">
+                  <span id="switchText">ON</span>
+                  <div class="toggle-switch-circle" id="switchCircle"></div>
+                </div>
+              </div>
+              <div>
+                <select class="header-btn-selector" id="infoAreaSelect" style="padding: 4px 8px; font-size: 11.5px;" onchange="filterByArea(this.value)">
+                  <option value="ALL">All Areas</option>
+                  <option value="Central">Central</option>
+                  <option value="South">South</option>
+                  <option value="North">North</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 1: EXPLAINABLE PRIORITY SCORE (Why #1?)
+       ========================================================================== -->
+  <div class="modal-overlay" id="explainModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Priority Intelligence Score (PIS) Attribution</div>
+        <button class="modal-close-btn" onclick="closeModal('explainModal')">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <div>
+        <div style="margin-bottom: 16px; background-color: var(--primary-blue-light); padding: 12px; border-radius: var(--radius-md);">
+          <div style="font-weight: 700; color: #1E40AF; font-size: 14px; margin-bottom: 4px;" id="explainTitle">MG Road Junction — Rank #1 (PIS: 88.0)</div>
+          <div style="font-size: 12px; color: #1E3A8A;">Algorithmic ranking formula: <strong>45% Severity + 35% Recurrence + 20% Baseline Deterioration</strong></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+              <span>Congestion Severity (88% Volume/Capacity)</span>
+              <strong id="explainSevPts">39.6 / 45 pts</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill fill-blue" id="explainSevFill" style="width: 88%;"></div></div>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+              <span>Weekly Recurrence Frequency (6/7 days recurring)</span>
+              <strong id="explainRecPts">30.1 / 35 pts</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill fill-purple" id="explainRecFill" style="width: 86%;"></div></div>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+              <span>Baseline Deterioration (+14.5% vs. 4-Week Moving Average)</span>
+              <strong id="explainDetPts">18.3 / 20 pts</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill fill-orange" id="explainDetFill" style="width: 91%;"></div></div>
+          </div>
+        </div>
+
+        <div style="background-color: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px;">
+          <div style="font-weight: 600; font-size: 12.5px; margin-bottom: 6px; color: var(--text-primary);">Audit Findings & Field Evidence</div>
+          <ul style="font-size: 12px; color: var(--text-secondary); padding-left: 18px; line-height: 1.6;" id="explainEvidenceList">
+            <li>Morning commercial commuter surge peaking consistently between 08:00 and 10:00 AM.</li>
+            <li>Outbound bus merges from secondary depot bottlenecking flyover lane ingress.</li>
+            <li>Recommended Tactical Intervention: <strong>Deploy motorcycle unit to flyover merge + extend cycle by +30s.</strong></li>
+          </ul>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button class="btn-secondary" onclick="closeModal('explainModal')">Close</button>
+          <button class="btn-primary" onclick="dispatchPoliceUnit()">Dispatch Patrol Unit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       POLICE HARDENED LOGIN OVERLAY (FULL SCREEN TACTICAL GATE - MOB-1, MOB-8)
+       ========================================================================== -->
+  <div class="police-login-overlay" id="policeLoginOverlay">
+    <div class="police-login-card">
+      <div class="police-login-header">
+        <div class="police-login-badge-row">
+          <div class="police-crest-badge">
+            <div class="police-crest-icon">
+              <i class="ph-fill ph-shield-check"></i>
+            </div>
+            <div>
+              <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em; color: #93C5FD;">Municipal Traffic Police</div>
+              <div style="font-size: 13px; font-weight: 800; color: #FFFFFF;">Command Operations Center</div>
+            </div>
+          </div>
+          <div class="police-security-pill">
+            <i class="ph-fill ph-lock-key"></i> 256-Bit TLS
+          </div>
+        </div>
+        <h2 class="police-login-title">MobiliiQ // Spatial Command HQ</h2>
+        <p class="police-login-subtitle">Restricted Access &bull; Law Enforcement & Traffic Management Staff Only</p>
+      </div>
+
+      <div class="police-login-body">
+        <!-- Account Lockout Banner (MOB-6) -->
+        <div class="lockout-alert-box" id="lockoutAlertBox">
+          <div class="lockout-title">
+            <i class="ph-fill ph-prohibit"></i> ACCOUNT LOCKED (5 Failed Attempts)
+          </div>
+          <div class="lockout-desc">
+            Brute-force security policy triggered. Security event <strong style="font-family:monospace;">AUTH_LOCKOUT_TRIGGERED</strong> has been logged to division IT. Terminal access locked for: <strong id="lockoutTimerDisplay" style="font-size:13px; font-family:monospace;">15:00</strong>
+          </div>
+        </div>
+
+        <form id="policeLoginForm" onsubmit="handlePrimaryLoginSubmit(event)">
+          <div class="login-form-group">
+            <label class="login-form-label" for="loginBadgeInput">
+              <span>Police Badge ID / Official Email</span>
+              <span style="font-weight: normal; color: #64748B;">Format: B-[0-9]{3}</span>
+            </label>
+            <div class="login-input-wrap">
+              <i class="ph ph-identification-badge input-icon"></i>
+              <input type="text" id="loginBadgeInput" class="login-input-field" placeholder="e.g. B-104 or CP-9942" value="B-104" required autocomplete="username">
+            </div>
+          </div>
+
+          <div class="login-form-group">
+            <label class="login-form-label" for="loginPasswordInput">
+              <span>Department Security Password</span>
+              <span style="font-weight: normal; color: #64748B;">Min. 12 characters</span>
+            </label>
+            <div class="login-input-wrap">
+              <i class="ph ph-lock-key input-icon"></i>
+              <input type="password" id="loginPasswordInput" class="login-input-field" placeholder="Enter department password" value="Police@Command2026!" required autocomplete="current-password" style="padding-right: 40px;">
+              <button type="button" class="pwd-toggle-btn" onclick="togglePasswordVisibility()" title="Show/Hide Password">
+                <i class="ph ph-eye" id="pwdToggleIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="login-form-group">
+            <label class="login-form-label" for="loginPrecinctSelect">
+              <span>Precinct / Division Authority</span>
+              <span style="font-weight: normal; color: #64748B;">RBAC Scope</span>
+            </label>
+            <div class="login-input-wrap">
+              <i class="ph ph-buildings input-icon"></i>
+              <select id="loginPrecinctSelect" class="login-input-field" style="cursor: pointer;">
+                <option value="Central" selected>Central Division (Precinct-01 HQ)</option>
+                <option value="ALL">Command HQ (City-Wide Strategic Unrestricted)</option>
+                <option value="North">North Division (Precinct-02)</option>
+                <option value="South">South Division (Precinct-03)</option>
+                <option value="West">West Division (Precinct-04)</option>
+                <option value="East">East Division (Precinct-05)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-police-primary" id="loginSubmitBtn">
+            <span>Verify Credentials &amp; Request MFA</span>
+            <i class="ph-bold ph-arrow-right"></i>
+          </button>
+        </form>
+
+        <button type="button" class="btn-police-sso" onclick="handleGovSSO()">
+          <i class="ph ph-fingerprint"></i>
+          <span>Department Single Sign-On (SAML / Gov SSO)</span>
+        </button>
+
+        <div class="demo-credentials-pill">
+          <div>
+            <strong>Quick Demo:</strong> Badge: <code style="font-weight:bold;">B-104</code> | Pass: <code style="font-weight:bold;">Police@Command2026!</code>
+          </div>
+          <button type="button" class="demo-quick-fill-btn" onclick="quickFillDemoCredentials()">Auto-Fill</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: 6-DIGIT TOTP MFA CHALLENGE (MOB-1, MOB-8, MOB-9)
+       ========================================================================== -->
+  <div class="modal-overlay" id="totpModal">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-header">
+        <div class="modal-title"><i class="ph-fill ph-shield-check" style="color:#2563EB;"></i> Two-Factor MFA Verification</div>
+        <button class="modal-close-btn" onclick="closeModal('totpModal')">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <div style="text-align: center; margin-bottom: 12px;">
+        <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+          A high-security 6-digit TOTP token has been dispatched to the registered departmental authenticator for officer <strong id="totpBadgeEcho" style="color:var(--text-primary);">B-104</strong>.
+        </div>
+      </div>
+
+      <div class="totp-box-container" id="totpInputGroup">
+        <input type="text" maxlength="1" class="totp-digit-input" id="totp1" inputmode="numeric" autofocus oninput="handleTotpInput(this, 'totp2', '')" onkeydown="handleTotpKeydown(event, this, '', 'totp2')">
+        <input type="text" maxlength="1" class="totp-digit-input" id="totp2" inputmode="numeric" oninput="handleTotpInput(this, 'totp3', 'totp1')" onkeydown="handleTotpKeydown(event, this, 'totp1', 'totp3')">
+        <input type="text" maxlength="1" class="totp-digit-input" id="totp3" inputmode="numeric" oninput="handleTotpInput(this, 'totp4', 'totp2')" onkeydown="handleTotpKeydown(event, this, 'totp2', 'totp4')">
+        <input type="text" maxlength="1" class="totp-digit-input" id="totp4" inputmode="numeric" oninput="handleTotpInput(this, 'totp5', 'totp3')" onkeydown="handleTotpKeydown(event, this, 'totp3', 'totp5')">
+        <input type="text" maxlength="1" class="totp-digit-input" id="totp5" inputmode="numeric" oninput="handleTotpInput(this, 'totp6', 'totp4')" onkeydown="handleTotpKeydown(event, this, 'totp4', 'totp6')">
+        <input type="text" maxlength="1" class="totp-digit-input" id="totp6" inputmode="numeric" oninput="handleTotpInput(this, '', 'totp5')" onkeydown="handleTotpKeydown(event, this, 'totp5', '')">
+      </div>
+
+      <div class="totp-resend-timer">
+        Security code expires in: <strong id="totpCountdown" style="color:#2563EB;">60s</strong> &bull; 
+        <a href="javascript:void(0)" onclick="resendTotpCode()" id="totpResendBtn" style="color:#2563EB; text-decoration:underline;">Resend Code</a>
+      </div>
+
+      <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:8px 12px; font-size:11.5px; color:#1E40AF; text-align:center; margin-bottom:18px;">
+        <span>Demo Passcode: Enter <strong style="letter-spacing:1px; font-family:monospace;">1-2-3-4-5-6</strong></span>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn-secondary" style="flex: 1;" onclick="closeModal('totpModal')">Cancel</button>
+        <button type="button" class="btn-primary" style="flex: 1;" onclick="submitTotpVerification()">Confirm &amp; Authorize</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: INACTIVITY SESSION TIMEOUT WARNING (MOB-6, MOB-34)
+       ========================================================================== -->
+  <div class="modal-overlay" id="inactivityModal">
+    <div class="modal-box" style="max-width: 440px; border-top: 4px solid #F59E0B;">
+      <div class="modal-header">
+        <div class="modal-title" style="color:#D97706;"><i class="ph-fill ph-clock-countdown"></i> Inactivity Security Warning</div>
+      </div>
+      <div style="text-align: center; padding: 10px 0 16px 0;">
+        <div style="width: 52px; height: 52px; background: #FEF3C7; border-radius: 50%; color: #D97706; font-size: 26px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+          <i class="ph-fill ph-hourglass-high"></i>
+        </div>
+        <div style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">Session Expiring Soon</div>
+        <div style="font-size: 12.5px; color: #475569; line-height: 1.5;">
+          No user interaction detected for 28 minutes. In compliance with Police Security Policy, this terminal session will automatically terminate in:
+        </div>
+        <div style="font-size: 28px; font-weight: 800; font-family: 'SF Mono', Consolas, monospace; color: #D97706; margin: 12px 0;" id="inactivityCountdownDisplay">
+          120s
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-secondary" style="flex: 1;" onclick="logoutOfficer()">Sign Out Now</button>
+        <button class="btn-primary" style="flex: 1;" onclick="extendOfficerSession()">Extend Session (+30m)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 3: EMERGENCY CONGESTION ALERT BROADCAST
+       ========================================================================== -->
+  <div class="modal-overlay" id="emergencyModal">
+    <div class="modal-box" style="max-width: 500px;">
+      <div class="modal-header">
+        <div class="modal-title" style="color: #DC2626;"><i class="ph-fill ph-warning-octagon"></i> Broadcast Emergency Congestion Alert</div>
+        <button class="modal-close-btn" onclick="closeModal('emergencyModal')">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <div>
+        <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
+          This will issue an emergency traffic advisory to Roadside Variable Message Signs (VMS), radio channels, and field patrol dispatchers.
+        </div>
+        <div style="background-color: var(--severity-high-bg); border: 1px solid var(--severity-high-border); padding: 12px; border-radius: var(--radius-md); margin-bottom: 16px;">
+          <div style="font-weight: 600; color: #DC2626; font-size: 12.5px;">Active Emergency Message:</div>
+          <div style="font-size: 12px; color: #991B1B; margin-top: 4px;">
+            "ALERT: Heavy Gridlock detected on MG Road & Central Bus Stand corridor. Use Outer Ring Route. Traffic wardens deployed."
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button class="btn-secondary" onclick="closeModal('emergencyModal')">Cancel</button>
+          <button class="btn-danger" onclick="broadcastEmergencyAlert()">Confirm Broadcast</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 4: SYSTEM SETTINGS
+       ========================================================================== -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-box" style="max-width: 520px;">
+      <div class="modal-header">
+        <div class="modal-title">System & Telemetry Settings</div>
+        <button class="modal-close-btn" onclick="closeModal('settingsModal')">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Telemetry Ingestion Rate</label>
+          <select id="settingRefreshRate" class="filter-input-wrap" style="width: 100%; margin-top: 4px; outline: none;">
+            <option value="10">Real-time Stream (Every 10 seconds)</option>
+            <option value="30" selected>Balanced Mode (Every 30 seconds)</option>
+            <option value="60">Bandwidth Saver (Every 60 seconds)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Gridlock Alert Threshold</label>
+          <select class="filter-input-wrap" style="width: 100%; margin-top: 4px; outline: none;">
+            <option>Score 85+ (Severe Gridlock only)</option>
+            <option selected>Score 70+ (High & Severe Congestion)</option>
+            <option>Score 50+ (All Anomalies)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Assigned Patrol Precinct</label>
+          <input type="text" value="Central Sector Headquarters (Precinct-01)" class="search-box" style="width: 100%; margin-top: 4px;" readonly>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
+          <button class="btn-secondary" onclick="closeModal('settingsModal')">Cancel</button>
+          <button class="btn-primary" onclick="saveSettings()">Save Preferences</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet GIS Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Application Reactive Engine -->
+  <script src="app.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MobiliiQ - Product Requirements Document (PRD)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm 20mm 16mm;
+    @bottom-right {
+      content: "Page " counter(page);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "RESTRICTED // LAW ENFORCEMENT & ENGINEERING SPECIFICATION";
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 8pt;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 9.5pt;
+    line-height: 1.55;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Document Header & Formal Banner */
+  .doc-header {
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+  .doc-classification-pill {
+    display: inline-block;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .doc-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .doc-title-main h1 {
+    font-size: 20pt;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px 0;
+    line-height: 1.15;
+  }
+  .doc-title-main .subtitle {
+    font-size: 10pt;
+    color: #475569;
+    font-weight: 500;
+    margin: 0;
+  }
+  .doc-code-badge {
+    text-align: right;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    font-size: 8.5pt;
+    color: #334155;
+    line-height: 1.35;
+  }
+  .doc-code-badge strong {
+    color: #0f172a;
+  }
+
+  /* Metadata Boxes */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+    break-inside: avoid;
+  }
+  .spec-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f8fafc;
+    padding: 10px 12px;
+  }
+  .spec-box-title {
+    font-size: 8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #475569;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+  }
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+  }
+  .spec-table td {
+    padding: 3px 0;
+    vertical-align: top;
+  }
+  .spec-table td.label {
+    font-weight: 600;
+    color: #475569;
+    width: 36%;
+  }
+  .spec-table td.value {
+    color: #0f172a;
+  }
+
+  /* Headings */
+  h2 {
+    font-size: 12pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-left: 4px solid #0284c7;
+    padding-left: 8px;
+    margin: 22px 0 10px 0;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 14px 0 6px 0;
+    break-after: avoid;
+  }
+  h4 {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #334155;
+    margin: 10px 0 4px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 8px 0;
+    text-align: justify;
+  }
+
+  /* Tables */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px 0;
+    font-size: 8.5pt;
+    break-inside: avoid;
+  }
+  table.data-table th, table.data-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: left;
+  }
+  table.data-table th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  table.data-table tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  /* Code & Formula Displays */
+  pre, code {
+    font-family: "SF Mono", Consolas, "JetBrains Mono", Menlo, monospace;
+    font-size: 8pt;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 4px;
+    overflow-x: auto;
+    margin: 8px 0 12px 0;
+    line-height: 1.4;
+    border: 1px solid #334155;
+    break-inside: avoid;
+  }
+  .inline-code {
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 8pt;
+    border: 1px solid #e2e8f0;
+  }
+
+  .formula-box {
+    border: 1px solid #94a3b8;
+    background: #f8fafc;
+    border-left: 4px solid #0f172a;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 9pt;
+    color: #0f172a;
+    break-inside: avoid;
+  }
+
+  /* Alerts */
+  .callout-box {
+    border: 1px solid #93c5fd;
+    background: #f0fdf4;
+    border-left: 4px solid #16a34a;
+    padding: 10px 12px;
+    border-radius: 4px;
+    margin: 12px 0;
+    break-inside: avoid;
+  }
+  .callout-warning {
+    border-color: #fcd34d;
+    background: #fffbeb;
+    border-left-color: #d97706;
+  }
+  .callout-title {
+    font-weight: 700;
+    font-size: 8.5pt;
+    color: #166534;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+  .callout-warning .callout-title {
+    color: #92400e;
+  }
+  .callout-text {
+    font-size: 8.5pt;
+    color: #14532d;
+    margin: 0;
+  }
+  .callout-warning .callout-text {
+    color: #78350f;
+  }
+
+  ul, ol {
+    margin: 0 0 10px 0;
+    padding-left: 18px;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+  .no-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 7.5pt;
+    font-weight: 600;
+  }
+  .badge-primary { background: #dbeafe; color: #1e40af; }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-danger { background: #fee2e2; color: #991b1b; }
+  .badge-success { background: #dcfce7; color: #166534; }
+  .badge-purple { background: #f3e8ff; color: #6b21a8; }
+</style>
+</head>
+<body>
+
+  <!-- DOCUMENT BANNER -->
+  <div class="doc-header">
+    <div class="doc-classification-pill">RESTRICTED // LAW ENFORCEMENT & ENGINEERING SPECIFICATION</div>
+    <div class="doc-title-row">
+      <div class="doc-title-main">
+        <h1>Product Requirements Document (PRD)</h1>
+        <div class="subtitle">MobiliiQ: Tactical Command Center & Spatial Telemetry Platform</div>
+      </div>
+      <div class="doc-code-badge">
+        <div><strong>Doc ID:</strong> DOC-PRD-2026-MOB-V3.4</div>
+        <div><strong>Status:</strong> BASELINED // SPRINT 1–5 ACTIVE</div>
+        <div><strong>Jira Project:</strong> MOB (Epics MOB-1 to MOB-5)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENT CONTROL & TECHNICAL METADATA -->
+  <div class="meta-grid">
+    <div class="spec-box">
+      <div class="spec-box-title">Document Administration</div>
+      <table class="spec-table">
+        <tr>
+          <td class="label">Product Name:</td>
+          <td class="value"><strong>MobiliiQ Command HQ Web Client</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Architecture:</td>
+          <td class="value">Single-Page App (SPA), Leaflet GIS, WebSocket Ingest</td>
+        </tr>
+        <tr>
+          <td class="label">Requirements Lead:</td>
+          <td class="value"><strong>Business Analyst (Lead)</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Research Engine:</td>
+          <td class="value"><strong>Gemini 3.8 Flash (Google DeepMind)</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Interface & UX:</td>
+          <td class="value"><strong>UI/UX Designer</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Implementation:</td>
+          <td class="value"><strong>Developer</strong></td>
+        </tr>
+        <tr>
+          <td class="label">Quality Assurance:</td>
+          <td class="value"><strong>QA Analyst</strong></td>
+        </tr>
+      </table>
+    </div>
+    <div class="spec-box">
+      <div class="spec-box-title">Scrum Team Sign-Off (MOB Epics 1–5)</div>
+      <table class="spec-table">
+        <tr>
+          <td class="label">Business Analyst (Lead):</td>
+          <td class="value">Scope, Schemas & Acceptance Sign-off &mdash; <span class="badge badge-success">Approved</span></td>
+        </tr>
+        <tr>
+          <td class="label">UI/UX Designer:</td>
+          <td class="value">HUD Wireframes, Map Tokens & Ergonomics &mdash; <span class="badge badge-success">Approved</span></td>
+        </tr>
+        <tr>
+          <td class="label">Developer:</td>
+          <td class="value">Code, Ingestion Engine & Leaflet GIS Vectors &mdash; <span class="badge badge-success">Approved</span></td>
+        </tr>
+        <tr>
+          <td class="label">QA Analyst:</td>
+          <td class="value">Test Execution Matrix & Regression Sign-off &mdash; <span class="badge badge-success">Approved</span></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- REVISION LEDGER -->
+  <div class="no-break">
+    <h3>Document Revision History</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 10%;">Rev</th>
+          <th style="width: 14%;">Release Date</th>
+          <th style="width: 24%;">Primary Team Role</th>
+          <th>Summary of Substantive Changes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>v1.0</strong></td>
+          <td>22-Feb-2026</td>
+          <td><strong>Business Analyst (Lead)</strong></td>
+          <td>Sprint 1 baseline: Defined police security compliance (MOB-6), RBAC boundaries (MOB-7), and data schema (MOB-39).</td>
+        </tr>
+        <tr>
+          <td><strong>v2.0</strong></td>
+          <td>14-May-2026</td>
+          <td><strong>UI/UX Designer</strong></td>
+          <td>Sprint 2 & 3 UI baseline: Created tactical dark HUD tokens, pulsating radar alert pins, and 420px sliding details drawer.</td>
+        </tr>
+        <tr>
+          <td><strong>v3.0</strong></td>
+          <td>02-Aug-2026</td>
+          <td><strong>Developer</strong></td>
+          <td>Sprint 4 code baseline: Integrated multi-coordinate road polylines, 24-hr temporal scrubber, and JSON mock telemetry feeds.</td>
+        </tr>
+        <tr>
+          <td><strong>v3.4</strong></td>
+          <td>24-Oct-2026</td>
+          <td><strong>QA Analyst</strong></td>
+          <td>Sprint 5 production sign-off: Validated mathematical bottleneck formula (MOB-29), field tablet usability, and regression pass.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 1: PRODUCT OVERVIEW & SYSTEM ARCHITECTURE -->
+  <h2>1. Product Overview & System Architecture</h2>
+  <p>
+    <strong>MobiliiQ</strong> is an enterprise, high-density Web GIS Command Center application engineered for municipal traffic police commissionerates, smart city operation centers, and municipal authorities. The platform aggregates live sensor feeds across metropolitan arterial corridors, monitors vehicular saturation indexes in real-time, surfaces recurrent peak bottlenecks through automated statistical modeling, and enforces statutory chain-of-custody for incident dispatch.
+  </p>
+
+  <h3>High-Level Architectural Topology</h3>
+  <pre>
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                                 MOBILIIQ ARCHITECTURE                                  │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+
+  [ Edge Telemetry Sources ]          [ Ingestion & Processing ]          [ Client Presentation ]
+  • NTCIP 1202 Signal Controllers ──▶ [ Real-time Telemetry Normalizer ] ──▶ [ Tactical Dark HUD (100vw) ]
+  • Induction Loop Detector Feeds ──▶ [ Sub-second Saturation Engine   ] ──▶ [ Leaflet GIS Dark Canvas   ]
+  • Automated ANPR Camera Nodes   ──▶ [ Recurrent Bottleneck Scorer    ] ──▶ [ Sliding CCTV Drawer       ]
+  • Field Patrol GPS Transponders ──▶ [ Security & Audit WORM Engine   ] ──▶ [ 24-Hr Temporal Scrubber   ]
+  </pre>
+
+  <!-- SECTION 2: USER ROLES, RBAC & GEOSPATIAL BOUNDARIES -->
+  <h2>2. User Personas & Department RBAC Boundaries</h2>
+  <p>
+    The application strictly enforces four operational permission tiers tied to police rank and administrative jurisdiction (associated tickets: <span class="inline-code">MOB-6</span>, <span class="inline-code">MOB-7</span>, <span class="inline-code">MOB-34</span>):
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 18%;">User Role</th>
+        <th style="width: 18%;">Jurisdiction Scope</th>
+        <th style="width: 32%;">Authorized Platform Actions</th>
+        <th style="width: 32%;">Security & UI Behavioral Constraints</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>SuperAdmin / GovHQ</strong></td>
+        <td>System-Wide / All Divisions</td>
+        <td>System config, user provisioning, audit log retrieval, security policy override, global telemetry export.</td>
+        <td>Full write access; requires hardware token or 6-digit TOTP MFA verification on every login.</td>
+      </tr>
+      <tr>
+        <td><strong>CommandHQ_Commander</strong></td>
+        <td>City-Wide (All 5 Divisions)</td>
+        <td>Full multi-precinct visibility, manual signal cycle override, emergency green-wave trigger, shift briefing generation.</td>
+        <td>No geographic watermark; permitted to initiate inter-precinct field unit dispatches.</td>
+      </tr>
+      <tr>
+        <td><strong>Division_Chief</strong></td>
+        <td>Assigned Division (e.g. Central)</td>
+        <td>Division junction monitoring, patrol officer kiosk assignments, incident severity validation.</td>
+        <td>Out-of-precinct queries generate a prominent HUD watermark: <em>"PRECINCT CENTRAL SCOPED &mdash; OUT-OF-PRECINCT RESTRICTED"</em>.</td>
+      </tr>
+      <tr>
+        <td><strong>Field_Patrol_Officer</strong></td>
+        <td>Assigned Sub-Precinct</td>
+        <td>Ruggedized mobile tablet telemetry viewer, queue speed inspection, on-scene incident acknowledge.</td>
+        <td>Touch-optimized interface (min 48x48px tap targets); view restricted strictly to assigned intersection radius.</td>
+      </tr>
+      <tr>
+        <td><strong>Traffic_Analyst</strong></td>
+        <td>City-Wide (Read-Only)</td>
+        <td>Longitudinal trend scrubbing, bottleneck recurrence analysis, CSV/PDF report extraction.</td>
+        <td>Write controls, manual signal override, and dispatch buttons are disabled/hidden.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <!-- SECTION 3: DETAILED FUNCTIONAL REQUIREMENTS -->
+  <h2>3. Detailed Functional Requirements (Epics MOB-1 to MOB-5)</h2>
+
+  <!-- FR-1 -->
+  <h3>3.1 Hardened Police Authentication, MFA & Lockout (`MOB-1`, `MOB-6`, `MOB-7`, `MOB-34`)</h3>
+  <ul>
+    <li><strong>Credential Validation:</strong> System accepts Police Badge ID (format: <span class="inline-code">B-[0-9]{3}</span> or official departmental email) and password. Minimum 12 characters, including upper, lower, numeric, and special symbols.</li>
+    <li><strong>Brute-Force Account Lockout:</strong> Enforces account lockout upon <strong>5 consecutive failed login attempts</strong> within a rolling 5-minute window. Account remains locked for <strong>15 minutes</strong> with an immutable audit event (<span class="inline-code">AUTH_LOCKOUT_TRIGGERED</span>) dispatched to division IT.</li>
+    <li><strong>Two-Factor TOTP Verification:</strong> Successful primary credential validation displays a 6-digit TOTP modal with automatic input focus, digit auto-advance, and a 60-second resend countdown.</li>
+    <li><strong>Session Timeout & Inactivity Countdown:</strong> Standard JWT lifetime is 30 minutes. If inactive for 28 minutes, the HUD renders an un-dismissible 120-second renewal countdown modal. Failure to renew triggers cryptographic token revocation and immediate redirect to login.</li>
+  </ul>
+
+  <!-- FR-2 -->
+  <h3>3.2 GIS Command Center Map & Dynamic Road Corridors (`MOB-2`, `MOB-39`)</h3>
+  <ul>
+    <li><strong>Spatial Engine:</strong> Full-viewport Leaflet GIS canvas utilizing CARTO Dark Matter or Mapbox dark vector tiles. Supports smooth panning, continuous zoom (levels 11 to 18), and boundary constraining.</li>
+    <li><strong>Junction Node Markers:</strong> Renders 20 key metropolitan intersection markers. Nodes exceeding 80% saturation render a pulsating red CSS/SVG radar beacon (<span class="inline-code">#EF4444</span>). Nodes between 61&ndash;80% render hot orange (<span class="inline-code">#F97316</span>); 31&ndash;60% amber (<span class="inline-code">#F59E0B</span>); &le;30% emerald (<span class="inline-code">#10B981</span>).</li>
+    <li><strong>Vector Road Corridors (Google Maps Style):</strong> Real multi-coordinate polylines tracing primary municipal arterials (MG Road, Outer Ring Road, Central Bus Stand / Railway Station approach, Richmond Road, Airport Expressway, Hosur Road).</li>
+    <li><strong>Polyline Traffic Saturation Tiers:</strong>
+      <ul>
+        <li><strong>Gridlock / Heavy Congestion:</strong> Crimson (<span class="inline-code">#DC2626</span>), speed &lt; 15 km/h, saturation &gt; 80%.</li>
+        <li><strong>Moderate Delay:</strong> Vibrant Amber (<span class="inline-code">#F59E0B</span>), speed 15&ndash;35 km/h, saturation 50&ndash;79%.</li>
+        <li><strong>Free Flow:</strong> Emerald Green (<span class="inline-code">#10B981</span>), speed &gt; 40 km/h, saturation &lt; 50%.</li>
+      </ul>
+    </li>
+    <li><strong>Full-Screen Command Mode:</strong> Dedicated toggle button (<span class="inline-code">F</span> key / UI icon) expanding map canvas to 100vw &times; 100vh with automated <span class="inline-code">map.invalidateSize()</span> execution.</li>
+  </ul>
+
+  <!-- FR-3 -->
+  <h3>3.3 Sliding Junction Telemetry Drawer & Live CCTV Feeds (`MOB-3`, `MOB-44`)</h3>
+  <ul>
+    <li><strong>Drawer Activation:</strong> Clicking any junction pin on the GIS map smoothly transitions a 420px wide telemetry drawer from the right edge (<span class="inline-code">transform: translateX(0)</span>).</li>
+    <li><strong>Live Telemetry HUD:</strong> Displays Junction ID, Division, Current Speed vs Free-Flow Speed, Delay Minutes, Vehicle Volume per Minute, and Capacity Saturation meter.</li>
+    <li><strong>Live CCTV Video Snapshot:</strong> Feeds real-time JPEG/HLS stream capture with camera pan-tilt-zoom status, camera ID, and frame timestamp.</li>
+    <li><strong>Field Patrol Dispatch Action:</strong> Dedicated button allowing Duty Commander to assign a specific field unit (e.g. <em>Insp. K. Varma, Badge B-104</em>) directly to the intersection, dispatching an automated incident alert.</li>
+  </ul>
+
+  <!-- FR-4 -->
+  <h3>3.4 24-Hour Temporal Scrubber & Rush-Hour Analytics (`MOB-4`, `MOB-23`)</h3>
+  <ul>
+    <li><strong>Interactive Temporal Slider:</strong> Bottom-docked 24-hour slider divided into 96 distinct 15-minute intervals (00:00 to 23:45).</li>
+    <li><strong>Congestion Histogram Track:</strong> Renders a high-resolution 24-hour city-wide congestion density histogram behind the scrubber, visually exposing morning peak (08:30&ndash;10:30 AM) and evening peak (17:30&ndash;20:00 PM) surges.</li>
+    <li><strong>Live Time Synchronization:</strong> Dragging the slider dynamically re-renders junction pin colors, polyline flow vectors, and telemetry metrics to reflect historical or simulated time-slice conditions. Includes a "Return to Live" snap button.</li>
+  </ul>
+
+  <!-- FR-5 -->
+  <h3>3.5 Recurrent Bottleneck Identification Engine (`MOB-5`, `MOB-29`)</h3>
+  <p>
+    The platform runs a continuous statistical bottleneck recurrence formula. An intersection is classified as a <strong>Tier-1 Recurrent Bottleneck</strong> when congestion exceeds 70% for &ge; 30 sustained minutes across &ge; 3 days per week:
+  </p>
+
+  <div class="formula-box">
+    Bottleneck Index (Bi) = [ (S_free - S_current) / S_free ] &times; [ Volume / Capacity ] &times; RecurrenceWeight
+  </div>
+
+  <ul>
+    <li><strong>Interactive Bottleneck Ranking Table:</strong> Dedicated table listing junctions sorted by Bottleneck Severity Score, Historical Recurrence Rate, Delay Minutes, and Peak Saturation Window.</li>
+    <li><strong>Interactive Column Header Sorting:</strong> Allows 1-click ascending/descending sorting across all analytical metrics.</li>
+  </ul>
+
+  <div class="page-break"></div>
+
+  <!-- SECTION 4: DATA SCHEMAS & TELEMETRY CONTRACTS -->
+  <h2>4. Data Dictionary & Telemetry Ingestion Contract</h2>
+  <p>
+    Edge sensor aggregators dispatch standardized JSON packets over secure WebSockets (<span class="inline-code">wss://</span>) or REST endpoints conforming to the baselined schema (<span class="inline-code">data/traffic_schema.json</span>):
+  </p>
+
+  <pre>
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MobiliQ Traffic Junction Telemetry Schema",
+  "type": "object",
+  "required": [
+    "junction_id", "name", "corridor", "division", "coordinates",
+    "current_speed_kmh", "free_flow_speed_kmh", "vehicle_count_per_min",
+    "capacity_limit", "congestion_pct", "status", "last_updated"
+  ],
+  "properties": {
+    "junction_id": { "type": "string", "pattern": "^JNC-[0-9]{3}$" },
+    "name": { "type": "string" },
+    "corridor": { "type": "string" },
+    "division": { "type": "string", "enum": ["Central", "North", "South", "East", "West"] },
+    "coordinates": {
+      "type": "object",
+      "required": ["lat", "lng"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "current_speed_kmh": { "type": "number", "minimum": 0 },
+    "free_flow_speed_kmh": { "type": "number", "minimum": 10 },
+    "vehicle_count_per_min": { "type": "integer", "minimum": 0 },
+    "capacity_limit": { "type": "integer", "minimum": 10 },
+    "congestion_pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "status": { "type": "string", "enum": ["free_flow", "moderate", "congested", "gridlock"] },
+    "assigned_officer": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "badge_id": { "type": "string" }
+      }
+    },
+    "last_updated": { "type": "string", "format": "date-time" }
+  }
+}
+  </pre>
+
+  <!-- SECTION 5: NON-FUNCTIONAL REQUIREMENTS (NFRS) -->
+  <h2>5. Non-Functional Requirements & Performance SLAs</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 25%;">Quality Attribute</th>
+        <th style="width: 25%;">Target Performance SLA</th>
+        <th style="width: 50%;">Technical Implementation & Verification Strategy</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Client Cold-Start Latency</strong></td>
+        <td><strong>&lt; 1.8 Seconds</strong></td>
+        <td>Bundle optimization, asynchronous loading of Leaflet vector tiles, local caching of static precinct boundary geoJSON.</td>
+      </tr>
+      <tr>
+        <td><strong>Map Invalidation & Re-render</strong></td>
+        <td><strong>&lt; 250 Milliseconds</strong></td>
+        <td>Efficient DOM element updates; zero memory leaks during 8-hour continuous browser execution on command center wall displays.</td>
+      </tr>
+      <tr>
+        <td><strong>Edge Telemetry Ingest Concurrency</strong></td>
+        <td><strong>10,000 updates / sec</strong></td>
+        <td>Asynchronous event bus with batch debouncing; client throttles HUD updates to 60fps via <span class="inline-code">requestAnimationFrame</span>.</td>
+      </tr>
+      <tr>
+        <td><strong>Field Tablet Ergonomics</strong></td>
+        <td><strong>100% Touch Compliant</strong></td>
+        <td>All interactive targets strictly &ge; 48&times;48 CSS pixels; high-contrast anti-glare theme for direct outdoor sunlight readability.</td>
+      </tr>
+      <tr>
+        <td><strong>Security & Cryptographic Hashing</strong></td>
+        <td><strong>FIPS / OWASP Mandate</strong></td>
+        <td>Argon2id password hashing; TLS 1.3 enforced; HttpOnly, Secure, SameSite=Strict cookies; zero plaintext credentials in client storage.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 6: RELEASE GATES & ACCEPTANCE CRITERIA -->
+  <h2>6. Quality Acceptance Gates & Sprint Sign-Off</h2>
+  <div class="callout-box">
+    <div class="callout-title">Formal Acceptance Sign-Off Criteria</div>
+    <div class="callout-text">
+      Production deployment requires 100% pass rate across the <strong>QA Test Execution Matrix</strong>. Specifically:
+      <ul>
+        <li><strong>SEC-01 (MFA & Lockout):</strong> 5 consecutive failed logins must trigger 15-minute lockout with audit event logged.</li>
+        <li><strong>GIS-02 (Corridor Polyline):</strong> Vector polylines must change color synchronously when scrubbing the 24-hour temporal slider.</li>
+        <li><strong>TEL-03 (Drawer Dispatch):</strong> Selecting an intersection pin must open the 420px drawer with zero layout shift on the GIS canvas.</li>
+        <li><strong>AUD-04 (Chain of Custody):</strong> Exporting the Police Shift Briefing must generate a clean, verifiable report matching active shift metrics.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION 7: RESEARCH METHODOLOGY & TECHNICAL CITATIONS -->
+  <h2>7. Research Methodology, AI Provenance & Technical Citations</h2>
+  <div class="callout-box" style="border-left-color: #0284c7; background: #f0f9ff;">
+    <div class="callout-title" style="color: #0369a1;">AI Technical Engineering Provenance</div>
+    <div class="callout-text" style="color: #075985;">
+      This Product Requirements Document was researched, engineered, and technically specified by <strong>Gemini 3.8 Flash</strong> (Google DeepMind) operating as the <strong>Business Analyst (Lead)</strong> and <strong>Lead Systems Architect</strong>. The technical specifications integrate NTCIP telemetry schemas, NIST cybersecurity baselines, and Leaflet vector GIS engineering standards directly correlated with the MobiliiQ local source code.
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 25%;">Technical Specification</th>
+        <th style="width: 25%;">Standardizing Body / Source</th>
+        <th style="width: 30%;">Implemented Architecture Feature</th>
+        <th style="width: 20%;">Direct Reference Link</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Traffic Sensor Telemetry</strong></td>
+        <td>NTCIP Joint Committee (AASHTO / ITE / NEMA)</td>
+        <td>NTCIP 1202: Standardized sensor feed normalization, speed telemetry, and JSON schema definition.</td>
+        <td><a href="https://www.ntcip.org/" target="_blank" style="color: #0284c7; text-decoration: underline;">https://www.ntcip.org/</a></td>
+      </tr>
+      <tr>
+        <td><strong>Identity & Brute-Force Defense</strong></td>
+        <td>NIST (SP 800-63B)</td>
+        <td>Argon2id password hashing, 5-attempt/15-minute brute-force lockout, and 30-min session lifecycle.</td>
+        <td><a href="https://csrc.nist.gov/pubs/sp/800/63/b/upd1/final" target="_blank" style="color: #0284c7; text-decoration: underline;">https://csrc.nist.gov/pubs/sp/800/63/b/upd1/final</a></td>
+      </tr>
+      <tr>
+        <td><strong>Time-Based MFA Verification</strong></td>
+        <td>IETF RFC 6238</td>
+        <td>6-digit TOTP verification modal with automatic input focus, digit auto-advance, and 60s countdown.</td>
+        <td><a href="https://datatracker.ietf.org/doc/html/rfc6238" target="_blank" style="color: #0284c7; text-decoration: underline;">https://datatracker.ietf.org/doc/html/rfc6238</a></td>
+      </tr>
+      <tr>
+        <td><strong>Spatial Vector Formatting</strong></td>
+        <td>IETF RFC 7946 (GeoJSON)</td>
+        <td>Multi-coordinate arterial corridor polylines (MG Road, ORR, Hosur Road) with dynamic flow tiers.</td>
+        <td><a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" style="color: #0284c7; text-decoration: underline;">https://datatracker.ietf.org/doc/html/rfc7946</a></td>
+      </tr>
+      <tr>
+        <td><strong>Law Enforcement Audit Logging</strong></td>
+        <td>NIST SP 800-53 / FBI CJIS Standard</td>
+        <td>180-day WORM immutable audit trail for signal overrides, out-of-precinct queries, and dispatches.</td>
+        <td><a href="https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final" target="_blank" style="color: #0284c7; text-decoration: underline;">https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final</a></td>
+      </tr>
+      <tr>
+        <td><strong>Web Mapping Architecture</strong></td>
+        <td>Leaflet.js Official Engineering Spec</td>
+        <td>Full-screen viewport mode, vector tile rendering, dynamic SVG pulsating radar beacons, and map invalidation.</td>
+        <td><a href="https://leafletjs.com/reference.html" target="_blank" style="color: #0284c7; text-decoration: underline;">https://leafletjs.com/reference.html</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+</html>

@@ -1,0 +1,229 @@
+// Prisma Schema for MobiliiQ — Production Traffic Congestion Intelligence Platform
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Severity {
+  Low
+  Moderate
+  High
+  Critical
+}
+
+enum TrendDirection {
+  Worsening
+  Improving
+  Stable
+}
+
+enum RecurrenceStatus {
+  ESTABLISHED
+  PROVISIONAL
+  UNAVAILABLE
+}
+
+enum UnitType {
+  cruiser
+  bike
+  ambulance
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  PATROLLING
+  ASSIGNED
+  EN_ROUTE
+  ON_SCENE
+  OFF_DUTY
+}
+
+enum DispatchStatus {
+  ASSIGNED
+  EN_ROUTE
+  ON_SCENE
+  RESOLVED
+  CANCELLED
+}
+
+enum UserRole {
+  ADMIN
+  OPERATOR
+  VIEWER
+}
+
+model Junction {
+  id               String   @id
+  junctionCode     String   @unique
+  name             String
+  roadCorridor     String
+  corridorId       String?
+  division         String   // Central, South, North, East, West
+  precinct         String?
+  latitude         Float
+  longitude        Float
+  freeFlowSpeedKmh Float    @default(50.0)
+  capacityLimit    Int      @default(150)
+  isActive         Boolean  @default(true)
+  metadata         Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  observations        TrafficObservation[]
+  congestionSnapshots CongestionSnapshot[]
+  dispatches          Dispatch[]
+
+  @@index([division])
+  @@index([roadCorridor])
+  @@index([latitude, longitude])
+}
+
+model TrafficObservation {
+  id                        String   @id @default(cuid())
+  junctionId                String
+  observedSpeedKmh          Float?
+  referenceSpeedKmh         Float?
+  trafficVolumePerMin       Int?
+  calculatedCongestionScore Float
+  sourceProvider            String   // "TOMTOM_TRAFFIC_FLOW", "INDUCTION_LOOP", "MOCK_SIMULATOR"
+  observationTimestamp      DateTime // In UTC
+  ingestionTimestamp        DateTime @default(now())
+  qualityStatus             String   @default("VALID") // "VALID", "DEGRADED", "ESTIMATED", "OUTLIER"
+  externalObservationId     String?
+  rawMetadata               Json?
+
+  junction Junction @relation(fields: [junctionId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceProvider, externalObservationId])
+  @@index([junctionId, observationTimestamp(sort: Desc)])
+  @@index([sourceProvider])
+}
+
+model CongestionSnapshot {
+  id                   String           @id @default(cuid())
+  junctionId           String
+  congestionScore      Float
+  severity             Severity
+  recurrenceIndex      Float
+  recurrenceStatus     RecurrenceStatus @default(PROVISIONAL)
+  priorityScore        Float
+  trend                TrendDirection   @default(Stable)
+  confidenceScore      Float            @default(95.0)
+  calculationTimestamp DateTime         @default(now())
+  sourceMetadata       Json?
+
+  junction Junction @relation(fields: [junctionId], references: [id], onDelete: Cascade)
+
+  @@index([junctionId, calculationTimestamp(sort: Desc)])
+  @@index([severity])
+  @@index([priorityScore(sort: Desc)])
+}
+
+model FieldUnit {
+  id                     String             @id
+  callsign               String             @unique
+  officerName            String
+  badgeNumber            String
+  unitType               UnitType           @default(cruiser)
+  latitude               Float?
+  longitude              Float?
+  heading                Float?             @default(0.0)
+  speedKmh               Float?             @default(0.0)
+  fuelPct                Float?             @default(100.0)
+  availabilityStatus     AvailabilityStatus @default(AVAILABLE)
+  currentCorridorId      String?
+  isSimulated            Boolean            @default(true)
+  telemetrySource        String             @default("SIMULATED_KINEMATICS") // "SIMULATED_KINEMATICS", "CAD_GPS", "MANUAL"
+  lastTelemetryTimestamp DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  dispatches Dispatch[]
+
+  @@index([availabilityStatus])
+  @@index([isSimulated])
+}
+
+model Dispatch {
+  id                       String         @id @default(cuid())
+  junctionId               String
+  fieldUnitId              String
+  requestedByUserId        String?
+  operatorName             String
+  dispatchStatus           DispatchStatus @default(ASSIGNED)
+  distanceKm               Float
+  estimatedEtaMinutes      Int
+  notes                    String?
+  isSimulatedDemo          Boolean        @default(true)
+  assignmentTimestamp      DateTime       @default(now())
+  acknowledgementTimestamp DateTime?
+  completionTimestamp      DateTime?
+  auditMetadata            Json?
+  createdAt                DateTime       @default(now())
+  updatedAt                DateTime       @updatedAt
+
+  junction  Junction  @relation(fields: [junctionId], references: [id], onDelete: Restrict)
+  fieldUnit FieldUnit @relation(fields: [fieldUnitId], references: [id], onDelete: Restrict)
+  user      User?     @relation(fields: [requestedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([junctionId])
+  @@index([fieldUnitId])
+  @@index([dispatchStatus])
+  @@index([assignmentTimestamp(sort: Desc)])
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  badgeNumber  String?
+  passwordHash String
+  role         UserRole  @default(OPERATOR)
+  division     String?   // For precinct-scoped access
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  dispatches Dispatch[]
+  auditLogs  AuditLog[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  resource  String
+  targetId  String?
+  details   Json?
+  ipAddress String?
+  timestamp DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([timestamp(sort: Desc)])
+}
+
+model TrafficProviderState {
+  id                         String    @id @default("default")
+  providerName               String    @default("TOMTOM")
+  isConfigured               Boolean   @default(false)
+  isEnabled                  Boolean   @default(false)
+  pollingIntervalSeconds     Int       @default(60)
+  lastPollAttemptAt          DateTime?
+  lastSuccessfulIngestionAt  DateTime?
+  lastErrorAt                DateTime?
+  lastErrorMessage           String?
+  consecutiveErrorCount      Int       @default(0)
+  totalObservationsIngested  Int       @default(0)
+  updatedAt                  DateTime  @updatedAt
+}
